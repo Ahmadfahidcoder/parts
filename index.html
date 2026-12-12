@@ -780,7 +780,7 @@ function exportTree(){if(!needXL())return;const R=accTotals(),rows=[];
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'شجرة الحسابات');XLSX.writeFile(wb,'شجرة الحسابات.xlsx');}
 function accStatement(id,from,to,ccy){closeModal();go('stmt',{id,from,to,ccy});}
 function findAnyAcc(v){v=String(v||'').trim();if(!v)return null;const c=v.replace(/^📁\s*/,'').split(' - ')[0].trim();return db.accounts.find(a=>a.code===c)||db.accounts.find(a=>a.name===v)||null;}
-function stmtData(id,from,to,ccy){const a=accOf(id);ccy=ccy||(a&&a.ccy&&a.ccy!=='JOD'?a.ccy:'base');const rate=ccy==='base'?1:(+(db.settings.rates||{})[ccy]||1),fx=ccy==='base'?1:1/rate;
+function stmtData(id,from,to,ccy){const a=accOf(id);ccy=ccy||'base';const rate=ccy==='base'?1:(+(db.settings.rates||{})[ccy]||1),fx=ccy==='base'?1:1/rate;
  const set=new Set(descIds(id));to=to||today();from=from||'';let ob=0;const rows=[];
  for(const e of ledger()){if(e.date>to)continue;for(const l of e.lines){if(!set.has(l.acc))continue;const v=l.dr-l.cr;if(from&&e.date<from)ob+=v;else rows.push({e,l});}}
  let run=ob*fx,td=0,tc=0;const out=rows.map(({e,l})=>{const dr=l.dr*fx,cr=l.cr*fx;run+=dr-cr;td+=dr;tc+=cr;return{date:e.date,ref:e.ref,desc:(e.desc||'')+(l.note?' - '+l.note:''),sub:set.size>1?accOf(l.acc)?.name||'':'',dr,cr,bal:run};});
@@ -793,13 +793,13 @@ PAGES.stmt=(o)=>{o=o||window._so||{};window._so=o;const a=o.id?accOf(o.id):null;
   <datalist id="saDL">${[...db.accounts].sort((x,y)=>x.code<y.code?-1:1).map(x=>`<option value="${esc((x.group?'📁 ':'')+accLabel(x))}">`).join('')}</datalist>
   <label>من تاريخ<input type="date" id="sf" value="${o.from||''}"></label>
   <label>إلى تاريخ<input type="date" id="st" value="${o.to||today()}"></label>
-  <label>العملة<select id="sc"><option value="">عملة الحساب</option><option value="base" ${o.ccy==='base'?'selected':''}>دينار أردني JOD</option>${Object.keys(db.settings.rates||{}).map(c=>`<option value="${c}" ${o.ccy===c?'selected':''}>${CCYN[c]||c}</option>`).join('')}</select></label>
+  <label>العملة<select id="sc"><option value="base" ${!o.ccy||o.ccy==='base'?'selected':''}>دينار أردني JOD</option>${Object.keys(db.settings.rates||{}).map(c=>`<option value="${c}" ${o.ccy===c?'selected':''}>${CCYN[c]||c}</option>`).join('')}</select></label>
   <div style="display:flex;align-items:end"><button class="btn" style="width:100%" onclick="runStmt()">🔍 عرض الكشف</button></div>
  </div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="hint" style="align-self:center">اختصارات:</span>${quick.map(q=>`<button class="tabs-chip" onclick="go('stmt',{id:${q.id}})">${esc(q.name)}</button>`).join('')}</div></div>
  <div id="sres"></div>`);
  if(a)drawStmt(o);};
-function runStmt(){const a=findAnyAcc($('sa').value);if(!a)return alert('الحساب غير موجود. اختره من القائمة.');go('stmt',{id:a.id,from:$('sf').value,to:$('st').value||today(),ccy:$('sc').value||''});}
+function runStmt(){const a=findAnyAcc($('sa').value);if(!a)return alert('الحساب غير موجود. اختره من القائمة.');go('stmt',{id:a.id,from:$('sf').value,to:$('st').value||today(),ccy:$('sc').value||'base'});}
 function drawStmt(o){const S=stmtData(o.id,o.from,o.to,o.ccy);window._S=S;const a=S.a;
  const box=(l,v,c)=>`<div class="sbox ${c||''}"><div class="l">${l}</div><div class="v">${fmtBal(v)}</div></div>`;
  $('sres').innerHTML=`<div class="card"><div class="head" style="margin-bottom:12px"><div><div style="font-size:18px;font-weight:700"><span class="nt">${esc(a.name)}</span> <span class="tag">${esc(a.code)}</span>${a.group?' <span class="tag o">حساب رئيسي</span>':''}</div>
