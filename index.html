@@ -945,7 +945,7 @@ function showLogin(){window._lock=true;openModal(`<div style="text-align:center"
  <div class="actions"><button class="btn" id="lgBtn" style="background:var(--green);width:100%" onclick="doLogin()">دخول</button></div>`);}
 function normPin(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s/g,'');}
 function doLogin(){const u=db.users.find(x=>x.id===+$('lg_u').value);if(u.pin&&normPin($('lg_p').value)!==normPin(u.pin))return alert('الرقم السري غير صحيح.');
- CURU=u.id;window._lock=false;closeModal();drawUserBtn();applyRole();go(myRole()==='store'?'items':(page()||'dash'));toast('أهلاً '+u.name);if(page()==='settings')go('settings');}
+ CURU=u.id;window._lock=false;closeModal();drawUserBtn();applyRole();if(useG()&&gLinked()&&!GT)gSignIn();go(myRole()==='store'?'items':(page()||'dash'));toast('أهلاً '+u.name);if(page()==='settings')go('settings');}
 function recoverLogin(inp){const f=inp.files[0];if(!f)return;if(!confirm('سيتم استبدال كل البيانات الحالية بالنسخة الاحتياطية التي تختارها، وتضيع التعديلات التي عملتها بعدها. متأكد؟'))return;
  const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.items||!d.invoices)throw 0;_boot=true;db=Object.assign(blank(),d);migrate(true);ensureDefaults();localStorage.setItem(KEY,JSON.stringify(db));_boot=false;location.reload();}catch(e){alert('الملف غير صالح.');}};r.readAsText(f);}
 function logout(){CURU=0;if(needLogin())showLogin();else{CURU=db.users[0].id;drawUserBtn();applyRole();}}
@@ -988,13 +988,14 @@ function syncUI(){const b=$('syncBtn');if(!b)return;b.className='langbtn';const 
  else{b.classList.add('ok');b.innerHTML='☁️ محفوظ في Drive'+(_lastSync?' '+_lastSync.toLocaleTimeString(LANG==='en'?'en-GB':'ar-JO-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):'');b.onclick=()=>go('settings');}}
 /* ================= المزامنة مع Google Drive (تسجيل الدخول بحساب Google) ================= */
 var GCID='807518677724-bbppiln0ek6t6pr406b9qo5rdm7a294t.apps.googleusercontent.com',GFILE='المركبات العالمية - بيانات البرنامج.json';
-var GT=null,GTexp=0,GFID=null,_gw=null,_gLast=null,_gBusy=false,_tc=null;
+var _pendUp=false,GT=null,GTexp=0,GFID=null,_gw=null,_gLast=null,_gBusy=false,_tc=null;
 function useG(){return location.protocol==='https:';}
 function gLinked(){try{return localStorage.getItem('ap_gd')==='1';}catch(e){return false;}}
 function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>res();sc.onerror=()=>rej(new Error('تعذر الاتصال بـ Google. تأكد من الإنترنت.'));document.head.appendChild(sc);});}
+function gInitTC(){if(!_tc)_tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive.file',callback:gTokCb});}
+async function gTokCb(r){if(r.error){toast('لم يتم الاتصال بـ Google: '+r.error);return;}GT=r.access_token;GTexp=Date.now()+((+r.expires_in||3600)-60)*1000;try{localStorage.setItem('ap_gd','1');}catch(e){}_pendUp=false;await gSync();if(page()==='settings')go('settings');}
 async function gSignIn(){try{await loadGIS();}catch(e){return alert(e.message);}
- if(!_tc)_tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive.file',callback:async r=>{if(r.error){alert('لم يتم تسجيل الدخول: '+r.error);return;}
-  GT=r.access_token;GTexp=Date.now()+((+r.expires_in||3600)-60)*1000;try{localStorage.setItem('ap_gd','1');}catch(e){}await gSync();if(page()==='settings')go('settings');}});
+ gInitTC();
  _tc.requestAccessToken({prompt:gLinked()?'':'consent'});}
 async function gApi(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+GT},opt.headers||{});const r=await fetch(url,opt);
  if(r.status===401){GT=null;syncUI();throw new Error('auth');}if(!r.ok)throw new Error('Drive '+r.status);return r;}
@@ -1021,7 +1022,7 @@ async function gSync(){if(!GT)return gSignIn();_gBusy=true;syncUI();
   else await gUpload();
   _gLast=new Date();}catch(e){if(e.message!=='auth')toast('تعذرت المزامنة: '+e.message);}
  _gBusy=false;syncUI();}
-function gQueue(){if(!useG()||!GT)return syncUI();if(Date.now()>GTexp){GT=null;return syncUI();}clearTimeout(_gw);
+function gQueue(){if(!useG())return syncUI();if((!GT||Date.now()>GTexp)&&gLinked()&&_tc&&!_boot){GT=null;_pendUp=true;try{_tc.requestAccessToken({prompt:''});}catch(e){}return syncUI();}if(!GT)return syncUI();clearTimeout(_gw);
  _gw=setTimeout(async()=>{_gBusy=true;syncUI();try{GFID=GFID||await gFind();if(GFID){const m=await (await gApi('https://www.googleapis.com/drive/v3/files/'+GFID+'?fields=appProperties')).json(),rs=(m.appProperties||{}).savedAt||'';if(rs&&rs>gBase()){_gBusy=false;return gSync();}}await gUpload();}catch(e){}_gBusy=false;syncUI();},1500);}
 function gOut(){if(!confirm('تسجيل الخروج من Google Drive؟ (البيانات تبقى محفوظة في Drive وعلى هذا الجهاز)'))return;try{if(GT&&window.google)google.accounts.oauth2.revoke(GT,()=>{});}catch(e){}GT=null;GFID=null;try{localStorage.removeItem('ap_gd');}catch(e){}syncUI();go('settings');}
 /* ================= إقفال السنة المالية ================= */
@@ -1357,7 +1358,7 @@ $('coName').textContent=db.settings.company;$('topTitle').textContent=db.setting
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!window._lock)closeModal();});
 setLang(LANG);
 if(!curUser()&&!needLogin()){CURU=db.users[0].id;}drawUserBtn();applyRole();if(needLogin())showLogin();else if(myRole()==='store')go('items');
-_boot=false;initFile();
+_boot=false;initFile();if(useG()&&gLinked())loadGIS().then(gInitTC).catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
 </body>
