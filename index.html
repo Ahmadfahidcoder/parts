@@ -310,7 +310,7 @@ function ensureDefaults(){if(db.settings.companyEn===undefined){db.settings.comp
  if(!K('vat')){const v=db.accounts.find(a=>!a.group&&/ضريبة المبيعات/.test(a.name));if(v){v.key='vat';ch=true;}else{const p=db.accounts.find(a=>a.group&&/مستحقة|المتداولة/.test(a.name)&&isUnder(a.id,'r2'))||accOf(K('r2'));const n={id:nid(),code:nextCode(p),name:'أمانات ضريبة المبيعات',parentId:p.id,group:false,cash:false,key:'vat',opening:0};db.accounts.push(n);ch=true;}}
  db.accounts.forEach(a=>{if(a.cash&&a.ccy===undefined){a.ccy=/دولار/.test(a.name)?'USD':/يورو/.test(a.name)?'EUR':/استرليني|إسترليني/.test(a.name)?'GBP':/درهم/.test(a.name)?'AED':'JOD';ch=true;}});
  if(ch)save();
- if(db.users.length===1&&(typeof CURU==='undefined'||CURU!==db.users[0].id)){CURU=db.users[0].id;try{sessionStorage.setItem('ap_user',CURU);}catch(e){}}}ensureDefaults();
+ if(db.users.length===1&&!db.users[0].pin&&(typeof CURU==='undefined'||CURU!==db.users[0].id)){CURU=db.users[0].id;}}ensureDefaults();
 
 /* ================= أنواع ================= */
 const TYPES={
@@ -930,7 +930,7 @@ function saveDoc(pr){const kind=window._dk,D=DOCS[kind],dr=findAcc($('d_dr').val
  if(D.chq){const cno=$('d_cno').value.trim();if(!cno)return alert('أدخل رقم الشيك.');j.chq={no:cno,due:$('d_due').value,bank:$('d_bank').value.trim(),drawer:$('d_drawer').value.trim()};}
  db.journal.push(j);save();toast('تم حفظ سند '+kind+' رقم '+j.no);if(pr)printDoc(j.id);PAGES.vouchers(kind);}
 /* ================= المستخدمون ================= */
-var CURU=(()=>{try{return +sessionStorage.getItem('ap_user')||0;}catch(e){return 0;}})();
+var CURU=0;
 const ROLES={admin:'مدير (كل الصلاحيات)',viewer:'اطلاع فقط',store:'المستودعات فقط'};
 const CCYN={USD:'دولار أمريكي USD',EUR:'يورو EUR',GBP:'جنيه إسترليني GBP',AED:'درهم إماراتي AED'};
 function myRole(){const us=db.users||[];if(!us.length)return 'admin';const u=curUser()||(!needLogin()?us[0]:null);return u?(u.role||(u===us[0]?'admin':'viewer')):'viewer';}
@@ -943,8 +943,8 @@ function showLogin(){window._lock=true;openModal(`<div style="text-align:center"
  <div class="grid2"><label>المستخدم<select id="lg_u">${db.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></label><label>الرقم السري (إن وجد)<input id="lg_p" type="password" onkeydown="if(event.key==='Enter')doLogin()"></label></div>
  <div class="actions"><button class="btn" id="lgBtn" style="background:var(--green);width:100%" onclick="doLogin()">دخول</button></div>`);}
 function doLogin(){const u=db.users.find(x=>x.id===+$('lg_u').value);if(u.pin&&$('lg_p').value!==u.pin)return alert('الرقم السري غير صحيح.');
- CURU=u.id;try{sessionStorage.setItem('ap_user',u.id);}catch(e){}window._lock=false;closeModal();drawUserBtn();applyRole();go(myRole()==='store'?'items':(page()||'dash'));toast('أهلاً '+u.name);if(page()==='settings')go('settings');}
-function logout(){CURU=0;try{sessionStorage.removeItem('ap_user');}catch(e){}if(needLogin())showLogin();else{CURU=db.users[0].id;drawUserBtn();applyRole();}}
+ CURU=u.id;window._lock=false;closeModal();drawUserBtn();applyRole();go(myRole()==='store'?'items':(page()||'dash'));toast('أهلاً '+u.name);if(page()==='settings')go('settings');}
+function logout(){CURU=0;if(needLogin())showLogin();else{CURU=db.users[0].id;drawUserBtn();applyRole();}}
 function drawUserBtn(){const b=$('userBtn');if(b)b.innerHTML='👤 <span class="nt">'+esc(userName())+'</span> — <small>تبديل</small>';}
 function addUser(){const n=$('u_name').value.trim();if(!n)return alert('أدخل الاسم.');const ad=db.users.find(u=>u.role==='admin');if(ad&&!ad.pin)return alert('ضع رقماً سرياً لحسابك (المدير) أولاً، حتى لا يستطيع غيرك الدخول باسمك والتعديل.');db.users.push({id:nid(),name:n,pin:$('u_pin').value.trim(),role:$('u_role').value});save();toast('تمت إضافة المستخدم');go('settings');}
 function delUser(id){if(db.users.find(u=>u.id===id)?.role==='admin')return alert('لا يمكن حذف حساب المدير.');if(db.users.length<2)return alert('يجب أن يبقى مستخدم واحد على الأقل.');if(!confirm('حذف المستخدم؟'))return;db.users=db.users.filter(u=>u.id!==id);if(CURU===id)CURU=0;save();go('settings');}
@@ -965,7 +965,7 @@ async function writeFile(now){if(!FH||!fhOK)return;clearTimeout(_wt);
  const run=async()=>{try{const w=await FH.createWritable();await w.write(JSON.stringify(db));await w.close();_lastSync=new Date();syncUI();}catch(e){fhOK=false;syncUI();}};
  if(now)return run();_wt=setTimeout(run,700);}
 async function checkNewer(){try{const t=await (await FH.getFile()).text();if(!t.trim())return;const d=JSON.parse(t);
- if(d.items&&(d.savedAt||'')>(db.savedAt||'')){db=Object.assign(blank(),d);migrate(true);ensureDefaults();localStorage.setItem(KEY,JSON.stringify(db));toast('تم تحميل آخر نسخة من Google Drive');go(page()||'dash');}}catch(e){}}
+ if(d.items&&(d.savedAt||'')>(db.savedAt||'')){_boot=true;db=Object.assign(blank(),d);migrate(true);ensureDefaults();_boot=false;localStorage.setItem(KEY,JSON.stringify(db));toast('تم تحميل آخر نسخة من Google Drive');go(page()||'dash');}}catch(e){}}
 async function initFile(){if(useG()||!fsOK())return syncUI();try{FH=await idbGet('fh');}catch(e){FH=null;}if(!FH)return syncUI();
  try{fhOK=(await FH.queryPermission({mode:'readwrite'}))==='granted';}catch(e){fhOK=false;}if(fhOK){await checkNewer();await writeFile(true);}syncUI();}
 async function reconnect(){if(!FH)return go('settings');try{fhOK=(await FH.requestPermission({mode:'readwrite'}))==='granted';}catch(e){fhOK=false;}if(fhOK){await checkNewer();await writeFile(true);toast('تم الاتصال بملف Google Drive ✔');}syncUI();}
@@ -1001,7 +1001,7 @@ async function gUpload(){const body=JSON.stringify(db),bd='apb'+Date.now(),meta=
  gBase(db.savedAt||'');_gLast=new Date();}
 function gBase(v){try{if(v!==undefined)localStorage.setItem('ap_gd_base',v);return localStorage.getItem('ap_gd_base')||'';}catch(e){return '';}}
 function isEmptyDb(){return !db.items.length&&!db.journal.length&&!db.invoices.length;}
-function gLoad(d){db=Object.assign(blank(),d);migrate(true);ensureDefaults();try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}gBase(db.savedAt||'');
+function gLoad(d){_boot=true;db=Object.assign(blank(),d);migrate(true);ensureDefaults();_boot=false;if(!curUser()&&needLogin())setTimeout(showLogin,300);try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}gBase(db.savedAt||'');
  $('coName').textContent=db.settings.company;if($('topTitle'))$('topTitle').textContent=db.settings.company;toast('تم تحميل آخر البيانات من Google Drive ✔');go(page()||'dash');}
 async function gSync(){if(!GT)return gSignIn();_gBusy=true;syncUI();
  try{GFID=GFID||await gFind();
@@ -1279,7 +1279,7 @@ function backup(){db.lastBackup=new Date().toISOString();if(isAdmin())save();
  a.href=URL.createObjectURL(b);a.download='نسخة-قطع-الغيار-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل النسخة');go('settings');}
 function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.items||!d.invoices)throw 0;if(!confirm('سيتم استبدال كل البيانات الحالية بالنسخة المختارة. متأكد؟'))return;
-  db=Object.assign(blank(),d);migrate();ensureDefaults();save();$('coName').textContent=db.settings.company;toast('تم الاسترجاع');go('dash');}catch(e){alert('الملف غير صالح.');}};r.readAsText(f);}
+  _boot=true;db=Object.assign(blank(),d);migrate();ensureDefaults();save();_boot=false;if(!curUser()&&needLogin())setTimeout(showLogin,300);$('coName').textContent=db.settings.company;toast('تم الاسترجاع');go('dash');}catch(e){alert('الملف غير صالح.');}};r.readAsText(f);}
 function resetAll(){if(!confirm('سيتم مسح كل البيانات نهائياً! هل أخذت نسخة احتياطية؟'))return;if(prompt('اكتب كلمة: مسح')!=='مسح')return;db=blank();migrate();go('dash');}
 
 /* ================= اللغة (عربي / English) ================= */
