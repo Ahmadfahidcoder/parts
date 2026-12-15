@@ -41,6 +41,7 @@ h3{margin:0 0 12px;font-size:16px}
 .card{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 4px 18px rgba(20,30,60,.05);border:1px solid var(--line)}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#rep table td,#rep table th{font-size:13px;padding:6px 9px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
 .cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,60,.05);transition:.15s;border-inline-start:4px solid #2f5bea}
 .cc:hover{box-shadow:0 6px 18px rgba(20,30,60,.12);transform:translateY(-1px)}.cc.fx{border-inline-start-color:#0f9b6c}.cc.nb{border-inline-start-color:#e5761b;background:#fffaf4}
@@ -734,11 +735,32 @@ function viewInv(id){const x=db.invoices.find(v=>v.id===id),T=TYPES[x.type];
  <div class="actions"><button class="btn" onclick="printInv(${id})">🖨 طباعة</button><button class="btn" onclick="closeModal();invForm(null,${id})">تعديل</button><button class="btn gray" onclick="closeModal()">إغلاق</button></div>`,true);}
 function delInv(id){const x=db.invoices.find(v=>v.id===id);if(isLocked(x.date))return;if(!confirm('حذف '+TYPES[x.type].name+' رقم '+x.no+' ؟\nسيتم إلغاء أثرها على المخزون والحسابات.'))return;
  db.invoices=db.invoices.filter(v=>v.id!==id);save();toast('تم الحذف');drawInvs();}
+const PFONT='<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">',PFAM='"Cairo","Segoe UI",Tahoma,Arial,sans-serif';
 function printHTML(title,body,pdf){const s=db.settings;if(pdf)alert('ستظهر نافذة الطباعة الآن.\nمن خانة "الطابعة" اختر: حفظ كـ PDF (Save as PDF) ثم اضغط حفظ.');
- const html=`<html dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Tahoma,Arial;padding:24px;font-size:13px;color:#000}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #999;padding:5px 7px;text-align:right}th{background:#eee}tr.grp td,tr.jh td{background:#f2f2f2;font-weight:bold}.tag{font-size:10px}.h{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:10px}.lnk,.btn{display:none}</style></head><body>
- <div class="h"><div><h2 style="margin:0">${esc(s.company)}</h2><div>${esc(s.address)}</div><div>${esc(s.phone)}</div></div><div style="text-align:left"><h3 style="margin:0">${title}</h3><div>${today()}</div></div></div>${body}</body></html>`;
+ const en=LANG==='en',al=en?'left':'right';
+ const html=`<!DOCTYPE html><html dir="${en?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(title)}</title>${PFONT}<style>
+ @page{size:A4 portrait;margin:10mm 8mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-family:${PFAM};margin:0;font-size:9.5px;color:#1b2236;line-height:1.35}
+ .h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f3a7a;padding-bottom:6px;margin-bottom:8px}
+ .h h2{margin:0;font-size:14px;color:#1f3a7a}.h h3{margin:0;font-size:12.5px}.h .sm{font-size:9px;color:#5d6785}
+ h3{font-size:11px;margin:8px 0 4px}h2{font-size:13px}
+ table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:auto}
+ thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
+ th{background:#1f3a7a;color:#fff;font-weight:600;font-size:9px;padding:4px 5px;text-align:${al};border:1px solid #1f3a7a}
+ td{border:1px solid #d5dbe8;padding:3px 5px;text-align:${al};vertical-align:top;word-break:break-word}
+ tbody tr:nth-child(even) td{background:#f7f8fc}
+ td:not(:first-child):not(:nth-child(2)){white-space:nowrap;font-variant-numeric:tabular-nums}
+ tr.grp td,tr.jh td{background:#e9edf7!important;font-weight:700}tfoot td{background:#eef1f8;font-weight:700}
+ .tag{font-size:8px;border:1px solid #ccc;border-radius:6px;padding:0 4px}.lnk,.btn,button,input,select{display:none!important}
+ .hint{color:#5d6785;font-size:9px}.card{border:0;padding:0;margin:0}.sboxes{display:flex;gap:6px;margin:6px 0}.sbox{border:1px solid #d5dbe8;border-radius:6px;padding:4px 8px;flex:1}.sbox .v{font-weight:700;font-size:11px}
+ .foot{margin-top:10px;border-top:1px solid #ccc;padding-top:4px;font-size:8.5px;color:#5d6785;display:flex;justify-content:space-between}
+ </style></head><body>
+ <div class="h"><div><h2>${esc(en&&s.companyEn?s.companyEn:s.company)}</h2><div class="sm">${esc(s.address||'')} ${s.phone?' — '+esc(s.phone):''}</div></div><div style="text-align:${en?'right':'left'}"><h3>${title}</h3><div class="sm">${iso2dmy(today())}</div></div></div>${body}
+ <div class="foot"><span>${esc(userName())}</span><span>${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div></body></html>`;
  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
- const w=f.contentWindow;w.document.open();w.document.write(LANG==='en'?html.replace('<html dir="rtl">','<html dir="ltr">').replace(/text-align:right/g,'text-align:left'):html);w.document.close();if(LANG==='en')trNode(w.document.body);dmyText(w.document.body);setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);},300);}
+ const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();if(en)trNode(w.document.body);dmyText(w.document.body);
+ const go=()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);};let done=false;const once=()=>{if(!done){done=true;go();}};
+ try{w.document.fonts.ready.then(()=>setTimeout(once,150));}catch(e){}setTimeout(once,1800);}
 function printInv(id){const x=db.invoices.find(v=>v.id===id),T=TYPES[x.type];
  printHTML(T.name,`<p>رقم الفاتورة: <b>${x.no}</b> &nbsp;|&nbsp; التاريخ: <b>${x.date}</b>${T.party?` &nbsp;|&nbsp; ${T.party==='customer'?'الزبون':'المورد'}: <b>${esc(partyOf(x.partyId)?.name||'نقدي')}</b>`:''}</p>${invHTML(x)}<p style="text-align:center;margin-top:30px">شكراً لتعاملكم معنا</p>`);}
 
@@ -881,7 +903,7 @@ function stmtExcel(){if(!needXL())return;const S=window._S,st=db.settings;
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:22},{wch:50},{wch:14},{wch:14},{wch:16},{wch:7}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Statement');XLSX.writeFile(wb,'Statement '+S.a.code+'.xlsx');}
 function printStmt(pdf){const S=window._S,s=db.settings,a=S.a;if(pdf)alert('ستظهر نافذة الطباعة الآن.\nمن خانة "الطابعة" اختر: حفظ كـ PDF (Save as PDF) ثم اضغط حفظ.');
  const bal=drcr;
- const css=`<style>@page{size:A4;margin:10mm 9mm 12mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1b2236;margin:0;font-size:10.5px}
+ const css=`<style>@page{size:A4;margin:10mm 9mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:${PFAM};color:#1b2236;margin:0;font-size:9.5px}
  .top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:3px solid #1f3a7a}
  .top img{max-height:52px;max-width:220px}.co{font-size:15px;font-weight:700;color:#1f3a7a}.co small{display:block;font-size:10px;font-weight:400;color:#5d6785;margin-top:2px}
  .ttl{text-align:center}.ttl b{font-size:19px;letter-spacing:1px;color:#1f3a7a}.ttl div{font-size:10px;color:#5d6785;letter-spacing:2px}
@@ -906,8 +928,8 @@ function printStmt(pdf){const S=window._S,s=db.settings,a=S.a;if(pdf)alert('ست
  <div class="sig"><div>Accountant</div><div>Finance Manager</div><div>Customer Signature / Confirmation</div></div>
  <div class="foot"><span>Printed: ${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span>Printed by: ${esc(userName())}</span><span>Dr = Debit &nbsp; Cr = Credit</span></div>`;
  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const w=f.contentWindow;
- w.document.open();w.document.write(`<html dir="ltr"><head><meta charset="utf-8"><title>Statement ${esc(a.code)}</title>${css}</head><body>${html}</body></html>`);w.document.close();
- setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);},400);}
+ w.document.open();w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Statement ${esc(a.code)}</title>${PFONT}${css}</head><body>${html}</body></html>`);w.document.close();
+ let _d=false;const _o=()=>{if(_d)return;_d=true;w.focus();w.print();setTimeout(()=>f.remove(),2000);};try{w.document.fonts.ready.then(()=>setTimeout(_o,150));}catch(e){}setTimeout(_o,1800);}
 
 /* ================= القيود اليومية ================= */
 PAGES.journal=()=>{
