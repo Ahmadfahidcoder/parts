@@ -863,7 +863,7 @@ const CCYE={JOD:'Jordanian Dinar (JOD)',USD:'US Dollar (USD)',EUR:'Euro (EUR)',G
 function stmtData(id,from,to,ccy){const a=accOf(id);ccy=ccy||'base';const rate=ccy==='base'?1:(+(db.settings.rates||{})[ccy]||1),fx=ccy==='base'?1:1/rate;
  const set=new Set(descIds(id));to=to||today();from=from||'';let ob=0;const rows=[];
  for(const e of ledger()){if(e.date>to)continue;for(const l of e.lines){if(!set.has(l.acc))continue;const v=l.dr-l.cr;if(from&&e.date<from)ob+=v;else rows.push({e,l});}}
- let run=ob*fx,td=0,tc=0;const out=rows.map(({e,l})=>{const dr=l.dr*fx,cr=l.cr*fx;run+=dr-cr;td+=dr;tc+=cr;return{src:e.src,date:e.date,ref:e.ref,desc:(e.desc||'')+(l.note?' - '+l.note:''),sub:set.size>1?accOf(l.acc)?.name||'':'',dr,cr,bal:run};});
+ let run=ob*fx,td=0,tc=0;const out=rows.map(({e,l})=>{const dr=l.dr*fx,cr=l.cr*fx;run+=dr-cr;td+=dr;tc+=cr;return{src:e.src,date:e.date,ref:e.ref,desc:(l.note&&String(l.note).trim())?l.note:(e.desc||''),sub:set.size>1?accOf(l.acc)?.name||'':'',dr,cr,bal:run};});
  return{a,ccy,rate,from,to,ob:ob*fx,td,tc,cb:run,rows:out,cl:ccy==='base'?db.settings.currency:ccy,multi:set.size>1};}
 PAGES.stmt=(o)=>{o=o||window._so||{};window._so=o;const a=o.id?accOf(o.id):null;
  const quick=[...new Set([K('cash'),K('subcash'),K('notesRec'),K('vat'),...partyGroups().map(g=>g.id),K('sales')].filter(Boolean))].map(accOf).filter(Boolean);
@@ -1021,7 +1021,7 @@ function saveDoc(pr){const kind=window._dk,D=DOCS[kind],dr=findAcc($('d_dr').val
  if(!dr)return alert('الحساب المدين غير موجود. اختره من القائمة.');if(!cr)return alert('الحساب الدائن غير موجود. اختره من القائمة.');
  if(dr.id===cr.id&&kind!=='ايداع شيكات')return alert('الحساب المدين والدائن نفس الحساب.');if(amt<=0)return alert('أدخل المبلغ.');let via=null,nno='';if(D.via){via=findAcc($('d_via').value);if(!via)return alert('اختر الزبون صاحب الكمبيالة من القائمة.');nno=$('d_nno').value.trim();}
  const desc2=desc||(via?'تحصيل كمبيالة'+(nno?' رقم '+nno:'')+' - '+via.name:'');if(!desc2)return alert('اكتب البيان.');if(isLocked($('d_date').value||today()))return;
- const j={id:nid(),by:userName(),no:nextNo(kind),kind,date:$('d_date').value||today(),desc:desc2,lines:via?[{accId:via.id,dr:amt,cr:0,note:''},{accId:cr.id,dr:0,cr:amt,note:'كمبيالة '+via.name+(nno?' رقم '+nno:'')},{accId:dr.id,dr:amt,cr:0,note:''},{accId:via.id,dr:0,cr:amt,note:'تسديد'}]:[{accId:dr.id,dr:amt,cr:0,note:''},{accId:cr.id,dr:0,cr:amt,note:''}]};if(via){j.via=via.id;if(nno)j.noteNo=nno;}
+ const j={id:nid(),by:userName(),no:nextNo(kind),kind,date:$('d_date').value||today(),desc:desc2,lines:via?[{accId:via.id,dr:amt,cr:0,note:'كمبيالة'+(nno?' رقم '+nno:'')},{accId:cr.id,dr:0,cr:amt,note:'كمبيالة '+via.name+(nno?' رقم '+nno:'')},{accId:dr.id,dr:amt,cr:0,note:''},{accId:via.id,dr:0,cr:amt,note:'تسديد كمبيالة'+(nno?' رقم '+nno:'')}]:[{accId:dr.id,dr:amt,cr:0,note:''},{accId:cr.id,dr:0,cr:amt,note:''}]};if(via){j.via=via.id;if(nno)j.noteNo=nno;}
  if(D.chq){const cno=$('d_cno').value.trim();if(!cno)return alert('أدخل رقم الشيك.');j.chq={no:cno,due:$('d_due').value,bank:$('d_bank').value.trim(),drawer:$('d_drawer').value.trim()};}
  db.journal.push(j);save();toast('تم حفظ سند '+kind+' رقم '+j.no);if(pr)printDoc(j.id);PAGES.vouchers(kind);}
 /* ================= المستخدمون ================= */
