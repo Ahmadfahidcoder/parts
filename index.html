@@ -41,6 +41,12 @@ h3{margin:0 0 12px;font-size:16px}
 .card{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 4px 18px rgba(20,30,60,.05);border:1px solid var(--line)}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,60,.05);transition:.15s;border-inline-start:4px solid #2f5bea}
+.cc:hover{box-shadow:0 6px 18px rgba(20,30,60,.12);transform:translateY(-1px)}.cc.fx{border-inline-start-color:#0f9b6c}.cc.nb{border-inline-start-color:#e5761b;background:#fffaf4}
+.cc .cn{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:14px;min-height:38px}.cc .cd{font-size:11.5px;color:var(--ink2);font-weight:400}
+.cc .cv{font-size:20px;font-weight:700;margin-top:8px;text-align:end;font-variant-numeric:tabular-nums}.cc .cv small{font-size:11px;color:var(--ink2);font-weight:400}
+.cc .cf{text-align:end;color:#0f9b6c;font-weight:600;font-size:13px}
 .gcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-bottom:16px}
 .gcharts .card{margin:0}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
@@ -1219,8 +1225,8 @@ function delNote(id){if(!confirm('حذف الكمبيالة وكل قيودها�
 /* ================= الصناديق والبنوك ================= */
 PAGES.cash=()=>{const R=accTotals(),C=cashAccs();
  main(`<div class="head"><h2>🏦 الصناديق والبنوك</h2><div class="actions" style="margin:0"><button class="btn" onclick="accForm(0,K('cashGrp'))">+ صندوق جديد</button><button class="btn" onclick="accForm(0,K('banks')||K('cashGrp'))">+ حساب بنك جديد</button><button class="btn gray" onclick="go('vouchers','تحويل بين الصناديق')">🔁 تحويل بينها</button></div></div>
- <div class="stats">${C.map(a=>`<div class="stat" style="cursor:pointer" onclick="accStatement(${a.id})"><div class="l"><span class="nt">${esc(a.name)}</span> <span class="hint">${esc(a.code)}</span></div><div class="v ${net(R,a.id)<0?'red':''}">${fmt(net(R,a.id))} <small>${cur()}</small></div>${a.ccy&&a.ccy!=='JOD'?`<div style="font-weight:600;color:#2f5bea">≈ ${fmt(net(R,a.id)/(+(db.settings.rates||{})[a.ccy]||1))} ${a.ccy}</div>`:''}<div class="hint">اضغط لعرض الكشف</div></div>`).join('')}
- <div class="stat"><div class="l">📑 صندوق الكمبيالات</div><div class="v">${fmt(net(R,K('notesRec')))} <small>${cur()}</small></div></div></div>
+ <div class="cgrid">${C.map(a=>{const v=net(R,a.id),fx=a.ccy&&a.ccy!=='JOD';return `<div class="cc ${fx?'fx':''}" onclick="accStatement(${a.id})" title="اضغط لعرض الكشف"><div class="cn"><span class="nt">${esc(a.name)}</span><span class="cd">${esc(a.code)}${fx?' · '+a.ccy:''}</span></div><div class="cv ${v<-0.0005?'red':''}" dir="ltr">${fmt(v)} <small>JOD</small></div>${fx?`<div class="cf" dir="ltr">≈ ${fmt(v/(+(db.settings.rates||{})[a.ccy]||1))} ${a.ccy}</div>`:''}</div>`;}).join('')}
+ <div class="cc nb" onclick="accStatement(K('notesRec'))"><div class="cn"><span>📑 صندوق الكمبيالات</span><span class="cd">أوراق القبض</span></div><div class="cv" dir="ltr">${fmt(net(R,K('notesRec')))} <small>JOD</small></div></div></div>
  <div class="card"><b>المجموع النقدي (صناديق + بنوك):</b> ${fmt(C.reduce((s,a)=>s+net(R,a.id),0))} ${cur()}</div>`);};
 
 /* ================= المستودعات ================= */
@@ -1256,7 +1262,7 @@ function delTransfer(id){if(!confirm('حذف هذا التحويل؟'))return;db
 /* ================= التقارير ================= */
 PAGES.reports=(r)=>{const rt=r||window._rt||'income';window._rt=rt;
  const tabs={income:'قائمة الدخل (الأرباح)',trial:'ميزان المراجعة',balance:'الميزانية العمومية',aging:'أعمار الذمم (AR / AP)',top:'أكثر القطع مبيعاً',stock:'جرد المخزون'};
- main(`<div class="head"><h2>📊 التقارير</h2><div class="actions" style="margin:0">${bar("$('rep').innerHTML",tabs[rt])}</div></div>
+ main(`<div class="head"><h2>📊 التقارير</h2><div class="actions" style="margin:0"><label class="row" style="font-size:13px;margin-inline-end:8px"><input type="checkbox" id="r_pc" ${localStorage.getItem('ap_repCh')==='0'?'':'checked'} onchange="localStorage.setItem('ap_repCh',this.checked?'1':'0')"> 📊 إظهار الرسوم البيانية في الطباعة و PDF</label>${bar("repHTML()",tabs[rt])}</div></div>
  <div class="tabs">${Object.entries(tabs).map(([k,v])=>`<button class="${k===rt?'on':''}" onclick="go('reports','${k}')">${v}</button>`).join('')}</div>
  <div class="card filters">${rt==='aging'?`<label>النوع<select id="r_ag" onchange="drawReports()"><option value="ar">ذمم مدينة — الزبائن (AR)</option><option value="ap">ذمم دائنة — الموردين (AP)</option></select></label><label>المجموعة<select id="r_gp" onchange="drawReports()"><option value="">كل المجموعات</option>${partyGroups().map(g=>`<option value="${g.id}">${esc(g.code)} - ${esc(g.name)}</option>`).join('')}</select></label>`:''}${rt==='balance'||rt==='stock'||rt==='aging'?'':`<label>من تاريخ<input type="date" id="r_from" value="${rt==='trial'?'':yearStart()}" onchange="drawReports()"></label>`}${rt==='stock'?'':`<label>${rt==='balance'||rt==='aging'?'كما في تاريخ':'إلى تاريخ'}<input type="date" id="r_to" value="${today()}" onchange="drawReports()"></label>`}${rt==='trial'?'<label class="row"><input type="checkbox" id="r_sum" checked onchange="drawReports()"> إجمالي الذمم فقط (بدون أسماء الزبائن والموردين)</label><label class="row"><input type="checkbox" id="r_z" onchange="drawReports()"> إظهار الحسابات الصفرية</label>':''}</div>
  <div id="charts"></div><div id="rep" class="card"></div>`);drawReports();};
@@ -1297,10 +1303,24 @@ function aging(kind,asOf,E,grp){const ap=kind==='ap',sg=ap?-1:1,accs=db.parties.
   if(bal<0){r.adv=-bal;res.adv+=-bal;}else{let rem=bal;for(const x of L.filter(x=>x.v>0).sort((p,q)=>p.d<q.d?1:-1)){if(rem<=0)break;const t=Math.min(rem,x.v);r.b[bk(days(x.d))]+=t;rem-=t;}if(rem>0.0005)r.b[4]+=rem;r.b.forEach((v,i)=>res.b[i]+=v);}
   res.tot+=bal;res.rows.push(r);}
  res.rows.sort((p,q)=>q.bal-p.bal);return res;}
+function repHTML(){const r=$('rep').innerHTML;if(!$('r_pc')?.checked||!$('charts').innerHTML.trim())return r;
+ const cs=getComputedStyle(document.documentElement);let c=$('charts').innerHTML.replace(/var\(--([\w-]+)\)/g,(m,v)=>cs.getPropertyValue('--'+v).trim()||m).replace(/ data-tip="[^"]*"/g,'');
+ const css=`<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}.pch .card{border:1px solid #ccc;border-radius:8px;padding:10px;page-break-inside:avoid;break-inside:avoid}.pch h3{margin:0 0 8px;font-size:13px}.pch .gcharts{display:contents}
+ .ch-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-bottom:6px}.ch-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:4px}
+ .vb{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:14px;border-bottom:1px solid #bbb;position:relative}.vb .grp{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%;justify-content:center}.vb .grp div{width:100%;max-width:14px;border-radius:3px 3px 0 0;min-height:1px}
+ .vb .gl{position:absolute;inset-inline:0;border-top:1px dashed #ddd;font-size:9px;color:#888}.vbl{display:flex;gap:4px;font-size:9px;color:#555}.vbl span{flex:1;text-align:center}
+ .hb{display:grid;grid-template-columns:minmax(80px,36%) 1fr auto;gap:4px 8px;align-items:center;font-size:11px}.hb .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .tr{background:#f1f3f9;border-radius:3px;height:11px;overflow:hidden}.hb .tr div{height:100%}
+ .dn{display:flex;gap:12px;align-items:center}.dn .lg{flex:1;font-size:11px}.dn .lg div{display:flex;gap:6px;align-items:center;padding:2px 0;border-bottom:1px dashed #eee}.dn .lg i{width:9px;height:9px;border-radius:2px;flex-shrink:0}.dn .lg b{margin-inline-start:auto}.dn .lg small{color:#888;width:34px;text-align:end}.empty{color:#888;text-align:center;padding:16px;font-size:11px}</style>`;
+ return css+`<div class="pch">${c}</div>`+r;}
 function drawRepCharts(rt,fr,to,E){let h='';
  if(rt==='income'){const Y=to.slice(0,4),M=monthly(Y,E),R=accTotals(to,fr,E);
   h=`<div class="gcharts"><div class="card"><h3>📊 الإيرادات والمصاريف الشهرية — ${Y}</h3>${chartVBars(ms(),[{name:'الإيرادات',color:'var(--s1)',values:M.r},{name:'المصاريف وتكلفة المبيعات',color:'var(--s2)',values:M.x}],MONTHS)}</div>
   <div class="card"><h3>💸 توزيع المصاريف</h3>${chartDonut(expenseRows(R),'المصاريف')}</div></div>`;}
+ else if(rt==='trial'){const R=accTotals(to,fr,E),roots=db.accounts.filter(a=>!a.parentId).sort((a,b)=>a.code<b.code?-1:1);
+  const lv=leaves().map(a=>({label:a.code+' - '+a.name,value:net(R,a.id)})).filter(r=>Math.abs(r.value)>0.0005).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  let td=0,tc=0;leaves().forEach(a=>{const n=net(R,a.id);if(n>0)td+=n;else tc-=n;});
+  h=`<div class="gcharts"><div class="card"><h3>⚖️ أرصدة الحسابات الرئيسية</h3>${chartHBars(roots.map(a=>({label:a.name,value:Math.abs(net(R,a.id))})),'var(--s1)',8)}<div class="hint" style="margin-top:8px">مجموع الأرصدة المدينة: <b>${fmt(td)}</b> — مجموع الأرصدة الدائنة: <b>${fmt(tc)}</b></div></div>
+  <div class="card"><h3>🔝 أكبر 10 أرصدة (مدين / دائن)</h3>${chartHBars(lv.map(r=>({label:r.label,value:r.value})),'var(--s1)',10)}<div class="hint" style="margin-top:6px">الأحمر = رصيد دائن</div></div></div>`;}
  else if(rt==='balance'){const R=accTotals(to,'',E);
   h=`<div class="gcharts"><div class="card"><h3>🏢 مكونات الأصول</h3>${chartDonut(groupRows('r1',R,1,2).filter(r=>r.value>0),'الأصول')}</div>
   <div class="card"><h3>⚖️ الخصوم وحقوق الملكية</h3>${chartHBars([...groupRows('r2',R,-1,2),...groupRows('r3',R,-1,2)],'var(--s7)',10)}</div></div>`;}
@@ -1400,7 +1420,7 @@ function trNode(root){if(LANG!=='en')return;const w=document.createTreeWalker(ro
 const _mo=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){m.addedNodes.forEach(nd=>{if(nd.nodeType===1)trNode(nd);else if(nd.nodeType===3&&nd.parentElement)trNode(nd.parentElement);});}});
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
 window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));window.prompt=(m,d)=>_pr(tr(m),d);
-function setLang(l){LANG=l;try{localStorage.setItem('autoparts_lang',l);}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
+function setLang(l){LANG=l;setTimeout(()=>typeof drawTabs==='function'&&drawTabs(),50);try{localStorage.setItem('autoparts_lang',l);}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
  $('langBtn').textContent=l==='en'?'🌐 العربية':'🌐 English';if(l==='en')trNode(document.body);go(page()||'dash');}
 _mo.observe(document.body,{childList:true,subtree:true});
 
