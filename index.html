@@ -119,7 +119,7 @@ body.store nav button[data-p]:not([data-p=items]):not([data-p=warehouses]),body.
 #syncBtn.ok{border-color:#21c48a;color:#8ff0c6}#syncBtn.warn{border-color:#f5a142;color:#ffd39a;animation:pulse 1.5s infinite}@keyframes pulse{50%{opacity:.6}}
 .drive{background:#eef6ff;border:1px solid #c6dcff;border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .sboxes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.sbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbff}.sbox .l{font-size:12px;color:var(--ink2)}.sbox .v{font-size:17px;font-weight:700;margin-top:3px}.sbox.hl{background:linear-gradient(135deg,#1f3a7a,#2f5bea);color:#fff;border:0}.sbox.hl .l{color:#d3dcfa}
-table.stbl th{background:#1f3a7a;color:#fff}table.stbl td{font-size:13px;padding:6px 8px}table.stbl tbody tr:nth-child(even) td{background:#f8f9fd}table.stbl .n{text-align:end;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}table.stbl .b{font-weight:700}table.stbl tr.ob td{background:#fff8e6!important;font-weight:600}
+table.stbl th{background:#1f3a7a;color:#fff}table.stbl td[dir=auto]{text-align:left}table.stbl td{font-size:13px;padding:6px 8px}table.stbl tbody tr:nth-child(even) td{background:#f8f9fd}table.stbl .n{text-align:end;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}table.stbl .b{font-weight:700}table.stbl tr.ob td{background:#fff8e6!important;font-weight:600}
 .tabs-chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}.tabs-chip:hover{border-color:var(--pri);color:var(--pri)}
 @media (max-width:820px){.sboxes{grid-template-columns:1fr 1fr}}
 @media print{nav,.noprint,.actions,.btn,.lnk,.tabs,.gcharts{display:none!important}main{padding:0}.card{box-shadow:none}body{background:#fff}}
@@ -707,9 +707,9 @@ function drawParties(){
  $('gsum').innerHTML=`<div class="sboxes" style="grid-template-columns:repeat(${partyGroups(ptab).length+1},1fr)">${partyGroups(ptab).map(g=>{const v=(isC?1:-1)*net(R,g.id);return `<div class="sbox" style="cursor:pointer" onclick="$('pg').value='${g.id}';drawParties()"><div class="l">${esc(g.code)} - ${esc(g.name)}</div><div class="v">${fmt(v)}</div></div>`;}).join('')}<div class="sbox hl"><div class="l">${isC?'مجموع الذمم المدينة':'مجموع الذمم الدائنة'}</div><div class="v">${fmt(partyGroups(ptab).reduce((t,g)=>t+(isC?1:-1)*net(R,g.id),0))}</div></div></div>`;
  $('tbl').innerHTML=table(['رقم الحساب','الاسم','الهاتف','العنوان','الرصيد',''],rows.map(p=>{const b=(isC?1:-1)*net(R,p.accId);s+=b;
   return `<tr><td>${esc(accOf(p.accId)?.code)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.phone)}</td><td>${esc(p.address)}</td>
-  <td class="${b>0.004?'red':''}">${fmt(Math.abs(b))} ${Math.abs(b)<0.005?'':b>0?(isC?'(عليه لنا)':'(له علينا)'):(isC?'(له عندنا)':'(عليه لنا)')}</td>
+  <td class="${b>0.004?'red':''}" dir="ltr" style="text-align:end">${drcr(isC?b:-b)}</td>
   <td><button class="lnk" onclick="accStatement(${p.accId})">كشف حساب</button><button class="lnk" onclick="partyForm(${p.id})">تعديل</button><button class="lnk red" onclick="delParty(${p.id})">حذف</button></td></tr>`;}),
-  `<tr><td colspan="4">العدد: ${rows.length}</td><td colspan="2">المجموع: ${fmt(s)} ${cur()} ${isC?'(لنا على الزبائن)':'(علينا للموردين)'}</td></tr>`);}
+  `<tr><td colspan="4">العدد: ${rows.length}</td><td colspan="2">المجموع: <span dir="ltr">${drcr(isC?s:-s)} ${cur()}</span></td></tr>`);}
 function partyForm(id,type,fromInv){
  const p=partyOf(id)||{name:'',phone:'',address:'',type:type||'customer'},isC=p.type==='customer',a=accOf(p.accId);
  const op=a?(isC?1:-1)*(+a.opening||0):0;
@@ -785,6 +785,9 @@ function exportTree(){if(!needXL())return;const R=accTotals(),rows=[];
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'شجرة الحسابات');XLSX.writeFile(wb,'شجرة الحسابات.xlsx');}
 function accStatement(id,from,to,ccy){closeModal();go('stmt',{id,from,to,ccy});}
 function findAnyAcc(v){v=String(v||'').trim();if(!v)return null;const c=v.replace(/^📁\s*/,'').split(' - ')[0].trim();return db.accounts.find(a=>a.code===c)||db.accounts.find(a=>a.name===v)||null;}
+const drcr=v=>Math.abs(v)<0.0005?'0.000':fmt(Math.abs(v))+(v>0?' Dr':' Cr');
+function enT(t,frag){const L=LANG;LANG='en';let r;try{r=tr(t,frag);}finally{LANG=L;}return r;}
+const CCYE={JOD:'Jordanian Dinar (JOD)',USD:'US Dollar (USD)',EUR:'Euro (EUR)',GBP:'British Pound (GBP)',AED:'UAE Dirham (AED)'};
 function stmtData(id,from,to,ccy){const a=accOf(id);ccy=ccy||'base';const rate=ccy==='base'?1:(+(db.settings.rates||{})[ccy]||1),fx=ccy==='base'?1:1/rate;
  const set=new Set(descIds(id));to=to||today();from=from||'';let ob=0;const rows=[];
  for(const e of ledger()){if(e.date>to)continue;for(const l of e.lines){if(!set.has(l.acc))continue;const v=l.dr-l.cr;if(from&&e.date<from)ob+=v;else rows.push({e,l});}}
@@ -806,21 +809,21 @@ PAGES.stmt=(o)=>{o=o||window._so||{};window._so=o;const a=o.id?accOf(o.id):null;
  if(a)drawStmt(o);};
 function runStmt(){const a=findAnyAcc($('sa').value);if(!a)return alert('الحساب غير موجود. اختره من القائمة.');go('stmt',{id:a.id,from:$('sf').value,to:$('st').value||today(),ccy:$('sc').value||'base'});}
 function drawStmt(o){const S=stmtData(o.id,o.from,o.to,o.ccy);window._S=S;const a=S.a;
- const box=(l,v,c)=>`<div class="sbox ${c||''}"><div class="l">${l}</div><div class="v">${fmtBal(v)}</div></div>`;
- $('sres').innerHTML=`<div class="card"><div class="head" style="margin-bottom:12px"><div><div style="font-size:18px;font-weight:700"><span class="nt">${esc(a.name)}</span> <span class="tag">${esc(a.code)}</span>${a.group?' <span class="tag o">حساب رئيسي</span>':''}</div>
-  <div class="hint">من ${S.from?iso2dmy(S.from):'البداية'} إلى ${iso2dmy(S.to)} — ${S.ccy==='base'?'دينار أردني (JOD)':(CCYN[S.ccy]||S.ccy)+' — سعر الصرف: 1 '+S.ccy+' = '+S.rate+' JOD'} — ${S.rows.length} حركة</div></div>
-  <div class="actions" style="margin:0"><button class="btn gray" onclick="stmtExcel()">📤 Excel</button><button class="btn gray" onclick="printStmt(true)">📄 PDF</button><button class="btn" onclick="printStmt(false)">🖨 طباعة</button></div></div>
-  <div class="sboxes" style="grid-template-columns:1fr 1fr">${box('الرصيد السابق',S.ob)}${box('الرصيد النهائي',S.cb,'hl')}</div>
-  <div style="overflow-x:auto"><table class="stbl"><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>
-  <tr class="ob"><td></td><td></td><td>رصيد سابق</td><td></td><td></td><td class="n">${fmtBal(S.ob)}</td></tr>
-  ${S.rows.map(r=>`<tr><td>${r.date}</td><td>${esc(r.ref)}</td><td>${esc(r.desc)}${r.sub?' <span class="tag nt">'+esc(r.sub)+'</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${fmtBal(r.bal)}</td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="3">المجموع / الرصيد النهائي</td><td class="n">${fmt(S.td)}</td><td class="n">${fmt(S.tc)}</td><td class="n">${fmtBal(S.cb)} ${esc(S.cl)}</td></tr></tfoot></table></div></div>`;}
-function stmtExcel(){if(!needXL())return;const S=window._S;
- const rows=[[db.settings.company],['كشف حساب: '+S.a.code+' - '+S.a.name],['من '+(S.from?iso2dmy(S.from):'البداية')+' إلى '+iso2dmy(S.to)+' — '+(S.ccy==='base'?'JOD':S.ccy)],[],['التاريخ','المرجع','البيان','مدين','دائن','الرصيد'],['','','رصيد سابق','','',round2(S.ob)],
-  ...S.rows.map(r=>[iso2dmy(r.date),r.ref,r.desc+(r.sub?' ('+r.sub+')':''),r.dr?round2(r.dr):'',r.cr?round2(r.cr):'',round2(r.bal)]),['','','المجموع',round2(S.td),round2(S.tc),round2(S.cb)]];
- const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:22},{wch:50},{wch:14},{wch:14},{wch:16}];const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'كشف حساب');XLSX.writeFile(wb,'كشف حساب '+S.a.code+'.xlsx');}
+ const box=(l,v,c)=>`<div class="sbox ${c||''}"><div class="l">${l}</div><div class="v">${drcr(v)}</div></div>`;
+ $('sres').innerHTML=`<div class="card nt" dir="ltr" style="text-align:left"><div class="head" style="margin-bottom:12px"><div><div style="font-size:18px;font-weight:700"><span dir="auto">${esc(a.name)}</span> <span class="tag">${esc(a.code)}</span>${a.group?' <span class="tag o">Main account</span>':''}</div>
+  <div class="hint">From ${S.from?iso2dmy(S.from):'beginning'} to ${iso2dmy(S.to)} — ${S.ccy==='base'?'Jordanian Dinar (JOD)':(CCYE[S.ccy]||S.ccy)+' — Rate: 1 '+S.ccy+' = '+S.rate+' JOD'} — ${S.rows.length} transactions</div></div>
+  <div class="actions" style="margin:0"><button class="btn gray" onclick="stmtExcel()">📤 Excel</button><button class="btn gray" onclick="printStmt(true)">📄 PDF</button><button class="btn" onclick="printStmt(false)">🖨 Print</button></div></div>
+  <div class="sboxes" style="grid-template-columns:1fr 1fr">${box('Opening Balance',S.ob)}${box('Closing Balance',S.cb,'hl')}</div>
+  <div style="overflow-x:auto"><table class="stbl" dir="ltr" style="text-align:left"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Reference</th><th style="text-align:left">Description</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody>
+  <tr class="ob"><td></td><td></td><td>Opening Balance</td><td></td><td></td><td class="n">${drcr(S.ob)}</td></tr>
+  ${S.rows.map(r=>`<tr><td>${iso2dmy(r.date)}</td><td dir="auto">${esc(enT(r.ref,true))}</td><td dir="auto">${esc(enT(r.desc,false))}${r.sub?' <span class="tag">'+esc(r.sub)+'</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${drcr(r.bal)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">Total / Closing Balance</td><td class="n">${fmt(S.td)}</td><td class="n">${fmt(S.tc)}</td><td class="n">${drcr(S.cb)} ${S.ccy==='base'?'JOD':esc(S.ccy)}</td></tr></tfoot></table></div></div>`;}
+function stmtExcel(){if(!needXL())return;const S=window._S,st=db.settings;
+ const rows=[[st.companyEn||st.company],['Account Statement: '+S.a.code+' - '+S.a.name],['From '+(S.from?iso2dmy(S.from):'beginning')+' to '+iso2dmy(S.to)+' — '+(S.ccy==='base'?'JOD':S.ccy)],[],['Date','Reference','Description','Debit','Credit','Balance','Dr/Cr'],['','','Opening Balance','','',round2(Math.abs(S.ob)),Math.abs(S.ob)<0.0005?'':S.ob>0?'Dr':'Cr'],
+  ...S.rows.map(r=>[iso2dmy(r.date),enT(r.ref,true),enT(r.desc,false)+(r.sub?' ('+r.sub+')':''),r.dr?round2(r.dr):'',r.cr?round2(r.cr):'',round2(Math.abs(r.bal)),Math.abs(r.bal)<0.0005?'':r.bal>0?'Dr':'Cr']),['','','Total',round2(S.td),round2(S.tc),round2(Math.abs(S.cb)),Math.abs(S.cb)<0.0005?'':S.cb>0?'Dr':'Cr']];
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:12},{wch:22},{wch:50},{wch:14},{wch:14},{wch:16},{wch:7}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Statement');XLSX.writeFile(wb,'Statement '+S.a.code+'.xlsx');}
 function printStmt(pdf){const S=window._S,s=db.settings,a=S.a;if(pdf)alert('ستظهر نافذة الطباعة الآن.\nمن خانة "الطابعة" اختر: حفظ كـ PDF (Save as PDF) ثم اضغط حفظ.');
- const lg=s.logo||DEFAULT_LOGO,bal=v=>Math.abs(v)<0.0005?'0.000':fmt(Math.abs(v))+(v>0?' م':' د');
+ const bal=drcr;
  const css=`<style>@page{size:A4;margin:10mm 9mm 12mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1b2236;margin:0;font-size:10.5px}
  .top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:3px solid #1f3a7a}
  .top img{max-height:52px;max-width:220px}.co{font-size:15px;font-weight:700;color:#1f3a7a}.co small{display:block;font-size:10px;font-weight:400;color:#5d6785;margin-top:2px}
@@ -828,24 +831,25 @@ function printStmt(pdf){const S=window._S,s=db.settings,a=S.a;if(pdf)alert('ست
  .info{display:flex;justify-content:space-between;gap:12px;margin:12px 0 10px;background:#f3f6fc;border-radius:8px;padding:9px 12px}
  .info div{font-size:10.5px;line-height:1.7}.info b{font-size:12px}
  .boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}.bx{border:1px solid #dfe4ef;border-radius:8px;padding:7px 10px}.bx .l{font-size:9.5px;color:#5d6785}.bx .v{font-size:13px;font-weight:700;margin-top:2px}.bx.hl{background:#1f3a7a;border-color:#1f3a7a;color:#fff}.bx.hl .l{color:#c9d2f0}
- table{width:100%;border-collapse:collapse}thead{display:table-header-group}th{background:#1f3a7a;color:#fff;font-weight:600;font-size:10px;padding:6px 6px;text-align:right}
+ table{width:100%;border-collapse:collapse}thead{display:table-header-group}th{background:#1f3a7a;color:#fff;font-weight:600;font-size:10px;padding:6px 6px;text-align:left}
  td{padding:4.5px 6px;border-bottom:1px solid #e9edf5;font-size:10px;vertical-align:top}tbody tr:nth-child(even) td{background:#f8f9fd}tr{page-break-inside:avoid}
- .n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.b{font-weight:700}.ob td{background:#fff8e6!important;font-weight:600}
+ .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th.n{text-align:right}.b{font-weight:700}.ob td{background:#fff8e6!important;font-weight:600}
  tfoot td{background:#eef2fa;font-weight:700;border-top:2px solid #1f3a7a;font-size:10.5px}.sub{color:#5d6785;font-size:9px}
  .foot{margin-top:18px;display:flex;justify-content:space-between;font-size:9.5px;color:#5d6785;border-top:1px solid #dfe4ef;padding-top:6px}
+ td[dir=auto]{text-align:left}
  .sig{display:flex;justify-content:space-between;margin-top:34px;font-size:11px}.sig div{width:30%;text-align:center;border-top:1px solid #1b2236;padding-top:4px}</style>`;
- const html=`<div class="top"><div class="co">${esc(s.company)}<small>${esc(s.companyEn||'')}${s.phone?' — '+esc(s.phone):''}${s.address?' — '+esc(s.address):''}</small></div><div class="ttl"><b>كشف حساب</b><div>ACCOUNT STATEMENT</div></div></div>
- <div class="info"><div>الحساب: <b>${esc(a.code)} - ${esc(a.name)}</b>${a.group?' (حساب رئيسي)':''}<br>الفترة: من <b>${S.from?iso2dmy(S.from):'البداية'}</b> إلى <b>${iso2dmy(S.to)}</b></div>
- <div style="text-align:left">العملة: <b>${S.ccy==='base'?'دينار أردني JOD':(CCYN[S.ccy]||S.ccy)}</b>${S.ccy!=='base'?'<br>سعر الصرف: 1 '+S.ccy+' = '+S.rate+' JOD':''}<br>عدد الحركات: <b>${S.rows.length}</b></div></div>
- <div class="boxes"><div class="bx"><div class="l">الرصيد السابق</div><div class="v">${bal(S.ob)}</div></div><div class="bx hl"><div class="l">الرصيد النهائي (${esc(S.cl)})</div><div class="v">${bal(S.cb)}</div></div></div>
- <table><thead><tr><th style="width:62px">التاريخ</th><th style="width:105px">المرجع</th><th>البيان</th><th class="n" style="width:72px">مدين</th><th class="n" style="width:72px">دائن</th><th class="n" style="width:82px">الرصيد</th></tr></thead><tbody>
- <tr class="ob"><td></td><td></td><td>رصيد سابق</td><td></td><td></td><td class="n">${bal(S.ob)}</td></tr>
- ${S.rows.map(r=>`<tr><td>${iso2dmy(r.date)}</td><td>${esc(r.ref)}</td><td>${esc(r.desc)}${r.sub?' <span class="sub">('+esc(r.sub)+')</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${bal(r.bal)}</td></tr>`).join('')}
- </tbody><tfoot><tr><td colspan="3">المجموع / الرصيد النهائي</td><td class="n">${fmt(S.td)}</td><td class="n">${fmt(S.tc)}</td><td class="n">${bal(S.cb)}</td></tr></tfoot></table>
- <div class="sig"><div>المحاسب</div><div>المدير المالي</div><div>توقيع العميل / المصادقة</div></div>
- <div class="foot"><span>تاريخ الطباعة: ${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span>طُبع بواسطة: ${esc(userName())}</span><span>م = مدين &nbsp; د = دائن</span></div>`;
+ const html=`<div class="top"><div class="co">${esc(s.companyEn||s.company)}<small>${s.phone?'Tel: '+esc(s.phone):''}${s.address?' — <span dir="auto">'+esc(s.address)+'</span>':''}</small></div><div class="ttl"><b>ACCOUNT STATEMENT</b></div></div>
+ <div class="info"><div>Account: <b>${esc(a.code)} - <span dir="auto">${esc(a.name)}</span></b>${a.group?' (Main account)':''}<br>Period: from <b>${S.from?iso2dmy(S.from):'beginning'}</b> to <b>${iso2dmy(S.to)}</b></div>
+ <div style="text-align:right">Currency: <b>${S.ccy==='base'?'Jordanian Dinar (JOD)':(CCYE[S.ccy]||S.ccy)}</b>${S.ccy!=='base'?'<br>Rate: 1 '+S.ccy+' = '+S.rate+' JOD':''}<br>Transactions: <b>${S.rows.length}</b></div></div>
+ <div class="boxes"><div class="bx"><div class="l">Opening Balance</div><div class="v">${bal(S.ob)}</div></div><div class="bx hl"><div class="l">Closing Balance (${S.ccy==='base'?'JOD':esc(S.ccy)})</div><div class="v">${bal(S.cb)}</div></div></div>
+ <table><thead><tr><th style="width:62px">Date</th><th style="width:130px">Reference</th><th>Description</th><th class="n" style="width:72px">Debit</th><th class="n" style="width:72px">Credit</th><th class="n" style="width:86px">Balance</th></tr></thead><tbody>
+ <tr class="ob"><td></td><td></td><td>Opening Balance</td><td></td><td></td><td class="n">${bal(S.ob)}</td></tr>
+ ${S.rows.map(r=>`<tr><td>${iso2dmy(r.date)}</td><td dir="auto">${esc(enT(r.ref,true))}</td><td dir="auto">${esc(enT(r.desc,false))}${r.sub?' <span class="sub">('+esc(r.sub)+')</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${bal(r.bal)}</td></tr>`).join('')}
+ </tbody><tfoot><tr><td colspan="3">Total / Closing Balance</td><td class="n">${fmt(S.td)}</td><td class="n">${fmt(S.tc)}</td><td class="n">${bal(S.cb)}</td></tr></tfoot></table>
+ <div class="sig"><div>Accountant</div><div>Finance Manager</div><div>Customer Signature / Confirmation</div></div>
+ <div class="foot"><span>Printed: ${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span>Printed by: ${esc(userName())}</span><span>Dr = Debit &nbsp; Cr = Credit</span></div>`;
  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const w=f.contentWindow;
- w.document.open();w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب ${esc(a.code)}</title>${css}</head><body>${html}</body></html>`);w.document.close();if(LANG==='en')trNode(w.document.body);
+ w.document.open();w.document.write(`<html dir="ltr"><head><meta charset="utf-8"><title>Statement ${esc(a.code)}</title>${css}</head><body>${html}</body></html>`);w.document.close();
  setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);},400);}
 
 /* ================= القيود اليومية ================= */
