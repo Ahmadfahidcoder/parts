@@ -141,6 +141,71 @@ table.stbl th{background:#1f3a7a;color:#fff}table.stbl td[dir=auto]{text-align:l
 .tabs-chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}.tabs-chip:hover{border-color:var(--pri);color:var(--pri)}
 @media (max-width:820px){.sboxes{grid-template-columns:1fr 1fr}}
 @media print{nav,.noprint,.actions,.btn,.lnk,.tabs,.gcharts{display:none!important}main{padding:0}.card{box-shadow:none}body{background:#fff}}
+
+/* ============ مظهر برنامج سطح المكتب ============ */
+#statusbar{display:none}
+@media (min-width:821px){
+html,body{height:100%;overflow:hidden}
+body{font-size:13px;background:#e9ecf1;user-select:none}
+input,select,textarea,td,.hint,p{user-select:text}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:#eef0f3}::-webkit-scrollbar-thumb{background:#c3c9d3;border:3px solid #eef0f3;border-radius:6px}::-webkit-scrollbar-thumb:hover{background:#9aa3b2}
+nav{width:214px;background:#1d2840;padding:0 0 8px;height:100vh;border-inline-end:1px solid #0f1626}
+nav .logo{padding:10px 12px;margin:0;background:#141c2e;border-bottom:1px solid #0f1626}
+nav .logo .ic{width:32px;height:32px;border-radius:4px;box-shadow:none}
+nav .logo b{font-size:13px}
+nav .sec{font-size:10.5px;color:#8792ad;padding:10px 14px 3px;font-weight:600;border-top:1px solid rgba(255,255,255,.05);margin-top:4px}
+nav button{border-radius:0;padding:6px 14px;font-size:13px;margin:0;color:#d3d9e8;transition:none;border-inline-start:3px solid transparent}
+nav button:hover{background:#2a3858;color:#fff}
+nav button.on{background:#0a5ec2;box-shadow:none;border-inline-start-color:#7fb4ff;color:#fff}
+nav .langbtn{border-radius:3px;margin:4px 10px 0;width:auto;padding:5px 10px;font-size:12px}
+.modal:not(.full){inset-inline-start:214px;top:31px;bottom:24px}
+#wrap{height:100vh;overflow:hidden}
+main{padding:0 0 10px;overflow:auto;background:#e9ecf1}
+main>*:not(.head){margin-inline:10px}
+#tabbar{position:relative;top:0;min-height:31px;padding:4px 6px 0;background:#cfd5df;border-bottom:1px solid #9aa4b5;gap:2px;flex-shrink:0}
+#tabbar:empty{display:flex}
+#tabbar .tb{border-radius:3px 3px 0 0;padding:4px 10px;font-size:12px;background:#e3e7ee;border-color:#9aa4b5;color:#33405c}
+#tabbar .tb.on{background:#f7f8fa;box-shadow:inset 0 2px 0 #0a5ec2;position:relative;top:1px}
+#statusbar{display:flex;height:24px;align-items:center;background:#1d2840;color:#c7cfe0;font-size:11.5px;flex-shrink:0;border-top:1px solid #0f1626;overflow:hidden}
+#statusbar span{padding:0 12px;border-inline-end:1px solid #34405e;white-space:nowrap}#statusbar .sp{flex:1;border:0}
+#statusbar b{color:#fff;font-weight:600}
+.head{position:sticky;top:0;z-index:5;background:linear-gradient(#fbfbfc,#e8ebf0);border-bottom:1px solid #b9c1ce;padding:5px 10px;margin:0 0 10px;min-height:40px}
+.head h2{font-size:15px;margin:0;color:#1b2b4b}
+h2{font-size:16px}h3{font-size:13.5px;margin:0 0 8px;color:#1b2b4b}
+.card{border-radius:2px;box-shadow:none;border:1px solid #bfc6d2;padding:10px 12px;margin-bottom:10px;background:#fff}
+.card>h3:first-child{margin:-10px -12px 10px;padding:6px 12px;background:linear-gradient(#f6f7f9,#e6e9ee);border-bottom:1px solid #c9cfd9;font-size:13px}
+.stats,.cgrid,.gcharts,.sboxes{gap:8px;margin-bottom:10px}
+.stat,.cc,.sbox{border-radius:2px;box-shadow:none;border:1px solid #bfc6d2;padding:8px 10px}
+.cc:hover,.stat:hover{transform:none;box-shadow:0 0 0 1px #0a5ec2}
+.hero .stat{border-radius:2px}
+label{font-size:12px;color:#3c4763;gap:2px}label.row{font-size:12.5px}
+input,select,textarea{font-size:13px;padding:3px 6px;border:1px solid #a9b2c0;border-radius:2px;min-height:26px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#0a5ec2;box-shadow:0 0 0 2px rgba(10,94,194,.18)}
+input[type=checkbox]{width:14px;height:14px;min-height:0}
+.btn{border-radius:3px;padding:4px 12px;font-size:12.5px;box-shadow:none;border:1px solid #0849a0;background:linear-gradient(#2b78d8,#0a5ec2);transition:none;min-height:26px}
+.btn:hover{filter:brightness(1.07);transform:none}
+.btn:active{filter:brightness(.92)}
+.btn.green{background:linear-gradient(#27a463,#178a4e);border-color:#11703e;box-shadow:none}
+.btn.gray{background:linear-gradient(#fdfdfd,#e4e7ec);border-color:#a3acba;color:#1b2236}
+.btn.red{background:linear-gradient(#e0565a,#c8383d);border-color:#a52a2f}.btn.orange{background:linear-gradient(#f29a3f,#de7a16);border-color:#bb6510}
+.btn.small{padding:2px 8px;font-size:12px;min-height:22px}
+.lnk{font-size:12px;padding:1px 4px;text-decoration:underline}
+table{border-radius:0;border:1px solid #bfc6d2}
+th{background:linear-gradient(#f6f7f9,#e2e6ec);color:#24304d;font-size:12px;font-weight:600;padding:5px 8px;border:1px solid #c9cfd9}
+td{padding:3px 8px;font-size:12.5px;border:1px solid #e3e7ed}
+#rep table td,#rep table th{font-size:12.5px;padding:3px 8px}
+tbody tr:nth-child(even) td{background:#f7f9fc}
+tr:hover td{background:#e4efff!important}
+tr.grp td{background:#e8ecf3!important;font-weight:700}
+.tabs button{border-radius:3px 3px 0 0;padding:4px 12px;font-size:12.5px;border-color:#a9b2c0;background:linear-gradient(#fdfdfd,#e8ebf0)}
+.tabs{gap:2px;border-bottom:1px solid #a9b2c0;margin-bottom:10px}
+.tabs button.on{background:#0a5ec2;border-color:#0849a0}
+.tag{border-radius:2px}
+.modal{background:rgba(20,28,46,.35);backdrop-filter:none;padding-top:40px}
+.box{border-radius:3px;padding:12px 14px;border:1px solid #5c6a85;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.box>h3:first-child{margin:-12px -14px 12px;padding:7px 14px;background:linear-gradient(#2e5597,#1e3c70);color:#fff;font-size:13px;border-radius:2px 2px 0 0}
+.hint{font-size:11.5px}
+}
 </style><style>
 #topbar,#shade{display:none}
 nav .logo .ic img{width:100%;height:100%;border-radius:12px}
@@ -207,7 +272,7 @@ main,.card{max-width:100vw;overflow-x:hidden}.card table{max-width:100%}html,bod
   <button class="langbtn" style="margin-top:6px" id="syncBtn">☁️</button>
 </nav>
 <div id="tip"></div>
-<div id="wrap"><div id="tabbar" class="noprint"></div><main id="main"></main></div>
+<div id="wrap"><div id="tabbar" class="noprint"></div><main id="main"></main><div id="statusbar" class="noprint"></div></div>
 <div id="modal" class="modal hidden" onclick="if(event.target===this&&!window._lock)closeModal()"><div class="box" id="modalBox"></div></div>
 <div id="toast"></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -264,7 +329,7 @@ function drawYearSel(){const el=$('yearSel');if(!el)return;const ys=dataYears(),
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2400);}
 function openModal(h,wide){$('modalBox').className='box'+(wide?' wide':'');$('modalBox').innerHTML=h;$('modal').classList.toggle('full',!!window._lock);$('modal').classList.remove('hidden');}
 function closeModal(){$('modal').classList.add('hidden');}
-function main(h){$('main').innerHTML=h;}
+function main(h){const m=$('main');m.innerHTML=h;m.scrollTop=0;}
 function itemOf(id){return db.items.find(i=>i.id===id);}
 function itemName(id){const i=itemOf(id);return i?i.code+' - '+i.name:'(محذوف)';}
 function partyOf(id){return db.parties.find(p=>p.id===id);}
@@ -420,7 +485,10 @@ const fmtBal=n=>Math.abs(n)<0.0005?'0.000':fmt(Math.abs(n))+(n>0?' مدين':' �
 
 /* ================= التنقل ================= */
 const PAGES={};
-function setNav(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{drawYearSel();}catch(e){}}
+function setNav(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{drawYearSel();}catch(e){}try{drawStatus();}catch(e){}}
+function drawStatus(){const b=$('statusbar');if(!b)return;const y=curYear(),lk=db.closedUntil&&y+'-12-31'<=db.closedUntil;
+ b.innerHTML=`<span>👤 <b>${esc(userName()||'-')}</b></span><span>📅 السنة المالية: <b>${y}</b>${lk?' 🔒':''}</span><span>🗓 ${iso2dmy(today())}</span><span>🏢 ${esc(db.settings.companyEn||db.settings.company||'')}</span><span class="sp"></span><span>Ctrl+Y: السنة</span><span>Tab: إكمال الحساب</span><span>Insert: نسخ السطر السابق</span><span id="sbClock">🕒 ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span>`;}
+setInterval(()=>{const c=$('sbClock');if(c)c.textContent='🕒 '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});},15000);
 function go(p,a){if(typeof myRole==='function'){const r=myRole();if(r==='store'&&!['items','warehouses'].includes(p))p='items';if(r!=='admin'&&p==='settings')p='dash';}
  if(openTab(p,a!==undefined))return;setNav(p);PAGES[p](a);window.scrollTo(0,0);document.body.classList.remove('menu');}
 /* ===== نظام الألسنة (التبويبات) ===== */
@@ -428,14 +496,14 @@ var TABS=[],ACT=0,TID=0,SAVES=0;
 const TABVARS=['_S','_so','_dk','_nk','_rt','_st','_imp'];
 function tabTitle(p){const b=document.querySelector(`nav button[data-p="${p}"]`);return b?b.textContent.trim():p;}
 function curTab(){return TABS.find(t=>t.id===ACT);}
-function tabStash(t){const m=$('main'),f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);t.frag=f;t.scroll=window.scrollY;
+function tabStash(t){const m=$('main'),f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);t.frag=f;t.scroll=$('main').scrollTop||window.scrollY;
  const mo=$('modal');if(!mo.classList.contains('hidden')&&!window._lock){const mb=$('modalBox'),g=document.createDocumentFragment();while(mb.firstChild)g.appendChild(mb.firstChild);t.mfrag=g;t.mcls=mb.className;mo.classList.add('hidden');}else t.mfrag=null;
  t.vars={je,ptab,draft};TABVARS.forEach(k=>t.vars[k]=window[k]);t.ver=SAVES;}
 function tabRestore(t){je=t.vars?.je??je;ptab=t.vars?.ptab??ptab;draft=t.vars?t.vars.draft:draft;if(t.vars)TABVARS.forEach(k=>window[k]=t.vars[k]);
  const m=$('main');m.innerHTML='';if(t.frag)m.appendChild(t.frag);t.frag=null;setNav(t.p);
  if(t.mfrag){const mb=$('modalBox');mb.innerHTML='';mb.className=t.mcls;mb.appendChild(t.mfrag);t.mfrag=null;$('modal').classList.remove('full');$('modal').classList.remove('hidden');}
  else if(t.ver!==SAVES){const R={stmt:()=>window._so?.id&&$('sres')&&drawStmt(window._so),journal:drawJournal,vouchers:drawDocs,parties:drawParties,reports:drawReports,items:drawItems,invoices:drawInvs,notes:drawNotes,accounts:drawTree,dash:PAGES.dash,cash:PAGES.cash,warehouses:PAGES.warehouses}[t.p];try{R&&R();}catch(e){}}
- setTimeout(()=>window.scrollTo(0,t.scroll||0),0);}
+ setTimeout(()=>{$('main').scrollTop=t.scroll||0;window.scrollTo(0,t.scroll||0);},0);}
 /* يرجع true إذا تم الانتقال للسان موجود بدون إعادة رسم */
 function openTab(p,force){const cur=curTab();let t=TABS.find(x=>x.p===p);
  if(t&&t===cur){drawTabs();return false;}
@@ -538,17 +606,28 @@ PAGES.items=()=>{
   <button class="btn gray" onclick="excelTemplate()">📄 نموذج Excel فارغ</button>
   <button class="btn gray" onclick="exportItems()">📤 تصدير إلى Excel</button><button class="btn gray" onclick="printHTML('قائمة القطع',$('tbl').innerHTML,true)">📄 PDF</button><button class="btn" onclick="printHTML('قائمة القطع',$('tbl').innerHTML)">🖨 طباعة</button>
   <input type="file" id="xlFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)"></div></div>
- <input class="search" id="q" placeholder="🔍 بحث بالكود أو الاسم أو نوع السيارة..." oninput="drawItems()">
+ <div class="filters" style="margin-bottom:12px"><label style="flex:1">بحث<input id="q" placeholder="🔍 بحث بالكود أو الاسم أو نوع السيارة..." oninput="drawItems()"></label>${sortCtl('i_','drawItems()')}</div>
  <div id="tbl"></div>`);drawItems();$('q').focus();
 };
+function catList(){const m={};db.items.forEach(i=>{const c=(i.category||'').trim()||'بدون تصنيف';m[c]=(m[c]||0)+1;});return Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1);}
+function sortCtl(pre,fn){let so='cat';try{so=localStorage.getItem('ap_isort')||'cat';}catch(e){}
+ return `<label>التصنيف<select id="${pre}cat" onchange="${fn}"><option value="">كل التصنيفات</option>${catList().map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}</select></label>
+ <label>ترتيب حسب<select id="${pre}so" onchange="try{localStorage.setItem('ap_isort',this.value)}catch(e){};${fn}">${[['cat','التصنيف'],['code','الكود'],['name','اسم القطعة'],['qty','الكمية (الأكثر)'],['val','القيمة (الأعلى)'],['loc','الرف']].map(([v,l])=>`<option value="${v}" ${so===v?'selected':''}>${l}</option>`).join('')}</select></label>`;}
+function sortItems(rows,pre,qf,C){const cat=$(pre+'cat')?.value||'',so=$(pre+'so')?.value||'cat',cn=i=>(i.category||'').trim()||'بدون تصنيف';
+ rows=rows.filter(i=>!cat||cn(i)===cat);const cmp=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
+ const by={cat:(a,b)=>cmp(cn(a),cn(b))||cmp(a.code,b.code),code:(a,b)=>cmp(a.code,b.code),name:(a,b)=>cmp(a.name,b.name),qty:(a,b)=>qf(b)-qf(a),val:(a,b)=>qf(b)*C.cost[b.id]-qf(a)*C.cost[a.id],loc:(a,b)=>cmp(a.location||'',b.location||'')||cmp(a.code,b.code)}[so];
+ return{rows:rows.sort(by),grp:so==='cat',cn};}
+function catHead(r,prev,cn,cols,rows,qf,C){const c=cn(r);if(c===prev)return '';const g=rows.filter(i=>cn(i)===c);const v=g.reduce((t,i)=>t+Math.max(qf(i),0)*C.cost[i.id],0);
+ return `<tr class="grp"><td colspan="${cols}">📂 ${esc(c)} — ${g.length} قطعة — القيمة: ${fmt(v)}</td></tr>`;}
 function drawItems(){
  const C=calc(),q=($('q').value||'').trim().toLowerCase();
- const rows=db.items.filter(i=>!q||[i.code,i.name,i.brand,i.model,i.category,i.location].join(' ').toLowerCase().includes(q));
- let tv=0;const shown=rows.slice(0,500);
+ const S0=sortItems(db.items.filter(i=>!q||[i.code,i.name,i.brand,i.model,i.category,i.location].join(' ').toLowerCase().includes(q)),'i_',i=>C.qty[i.id],C),rows=S0.rows;
+ let tv=0;const shown=rows.slice(0,500);let _pc=null;
  rows.forEach(i=>tv+=Math.max(C.qty[i.id],0)*C.cost[i.id]);
  $('tbl').innerHTML=table(['الكود','اسم القطعة','الماركة / الموديل','التصنيف','الكمية','متوسط التكلفة','سعر البيع','الرف',''],
   shown.map(i=>{const qt=C.qty[i.id],detail=db.warehouses.map(w=>w.name+': '+((C.stock[i.id]||{})[w.id]||0)).join(' | ');
-   return `<tr class="${(+i.min||0)>0&&qt<=i.min?'low':''}"><td><b>${esc(i.code)}</b></td><td>${esc(i.name)}</td><td>${esc(i.brand)} ${esc(i.model)}</td><td>${esc(i.category)}</td>
+   const gh=S0.grp?catHead(i,_pc,S0.cn,9,rows,x=>C.qty[x.id],C):'';_pc=S0.cn(i);
+   return gh+`<tr class="${(+i.min||0)>0&&qt<=i.min?'low':''}"><td><b>${esc(i.code)}</b></td><td>${esc(i.name)}</td><td>${esc(i.brand)} ${esc(i.model)}</td><td>${esc(i.category)}</td>
    <td title="${esc(detail)}" style="cursor:help"><b>${qt}</b> ${esc(i.unit)}</td><td>${fmt(C.cost[i.id])}</td><td>${fmt(i.price)}</td><td>${esc(i.location)}</td>
    <td><button class="lnk" onclick="itemForm(${i.id})">تعديل</button><button class="lnk" onclick="itemMoves(${i.id})">حركة</button><button class="lnk red" onclick="delItem(${i.id})">حذف</button></td></tr>`;}),
   `<tr><td colspan="9">عدد القطع: ${rows.length}${rows.length>500?' (يظهر أول 500، استخدم البحث)':''} — قيمة المخزون بالتكلفة: ${fmt(tv)} ${cur()}</td></tr>`);
@@ -1325,10 +1404,11 @@ function saveWh(id){const n=$('w_name').value.trim();if(!n)return alert('أدخ�
 function delWh(id){if(db.warehouses.length<2)return alert('يجب أن يبقى مستودع واحد على الأقل.');
  if(db.invoices.some(x=>x.whId===id)||db.transfers.some(x=>x.from===id||x.to===id))return alert('لا يمكن الحذف لوجود فواتير أو تحويلات على هذا المستودع.');
  if(!confirm('حذف المستودع؟'))return;db.warehouses=db.warehouses.filter(w=>w.id!==id);save();go('warehouses');}
-function whStock(id){const C=calc(),rows=db.items.filter(i=>((C.stock[i.id]||{})[id]||0)!==0);
- const body=table(['الكود','القطعة','الماركة/الموديل','الرف','الكمية','التكلفة','القيمة'],rows.map(i=>{const q=C.stock[i.id][id];return `<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td>${esc(i.brand)} ${esc(i.model)}</td><td>${esc(i.location)}</td><td>${q}</td><td>${fmt(C.cost[i.id])}</td><td>${fmt(q*C.cost[i.id])}</td></tr>`;}));
- window._st=`<p>المستودع: <b>${esc(whName(id))}</b></p>`+body;
- openModal(`<h3>بضاعة ${esc(whName(id))}</h3>${body}<div class="actions">${bar('window._st','جرد مستودع')}<button class="btn gray" onclick="closeModal()">إغلاق</button></div>`,true);}
+function whStock(id){openModal(`<h3>بضاعة ${esc(whName(id))}</h3><div class="filters" style="margin-bottom:10px">${sortCtl('w_','whDraw('+id+')')}<label style="flex:1">بحث<input id="w_q" placeholder="🔍 كود أو اسم" oninput="whDraw(${id})"></label></div><div id="whb"></div><div class="actions">${bar('window._st','جرد مستودع')}<button class="btn gray" onclick="closeModal()">إغلاق</button></div>`,true);whDraw(id);}
+function whDraw(id){const C=calc(),q=($('w_q')?.value||'').trim().toLowerCase(),qf=i=>(C.stock[i.id]||{})[id]||0;
+ const S0=sortItems(db.items.filter(i=>qf(i)!==0&&(!q||[i.code,i.name,i.brand,i.model].join(' ').toLowerCase().includes(q))),'w_',qf,C),rows=S0.rows;let _pc=null,tv=0;rows.forEach(i=>tv+=qf(i)*C.cost[i.id]);
+ const body=table(['الكود','القطعة','الماركة/الموديل','الرف','الكمية','التكلفة','القيمة'],rows.map(i=>{const q=qf(i);const gh=S0.grp?catHead(i,_pc,S0.cn,7,rows,qf,C):'';_pc=S0.cn(i);return gh+`<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td>${esc(i.brand)} ${esc(i.model)}</td><td>${esc(i.location)}</td><td>${q}</td><td>${fmt(C.cost[i.id])}</td><td>${fmt(q*C.cost[i.id])}</td></tr>`;}),`<tr><td colspan="6">عدد القطع: ${rows.length}</td><td>${fmt(tv)}</td></tr>`);
+ const cat=$('w_cat')?.value;window._st=`<p>المستودع: <b>${esc(whName(id))}</b>${cat?' — التصنيف: <b>'+esc(cat)+'</b>':''}</p>`+body;$('whb').innerHTML=body;}
 function saveTransfer(){const it=findItem($('t_item').value),q=num($('t_qty').value),from=+$('t_from').value,to=+$('t_to').value;
  if(!it)return alert('اختر القطعة.');if(q<=0)return alert('أدخل الكمية.');if(from===to)return alert('اختر مستودعين مختلفين.');
  const av=(calc().stock[it.id]||{})[from]||0;if(av<q&&!confirm('الكمية المتوفرة '+av+' فقط. هل تريد المتابعة؟'))return;
@@ -1456,7 +1536,7 @@ function resetAll(){if(!confirm('سيتم مسح كل البيانات نهائ�
 let LANG=(()=>{try{return localStorage.getItem('autoparts_lang')||'ar';}catch(e){return 'ar';}})();
 const EN={
 'الرئيسية':'Dashboard','المبيعات والمخزون':'SALES & INVENTORY','فاتورة جديدة':'New Invoice','الفواتير':'Invoices','القطع (الأصناف)':'Parts (Items)','المستودعات':'Warehouses','الزبائن والموردين':'Customers & Suppliers','المحاسبة':'ACCOUNTING','شجرة الحسابات':'Chart of Accounts','القيود اليومية':'Journal Entries','السندات':'Vouchers','الكمبيالات':'Promissory Notes','الصناديق والبنوك':'Cash & Banks','التقارير':'Reports','النظام':'SYSTEM','الإعدادات والنسخ الاحتياطي':'Settings & Backup','محاسبة ومستودعات':'Accounting & Warehouses','قطع الغيار':'Spare Parts','محل قطع الغيار':'Spare Parts Shop',
-'مرحباً':'Welcome','مجموع الصناديق والبنوك':'Total Cash & Banks','قيمة المخزون':'Inventory Value','إيرادات السنة الحالية':'Revenue This Year','صافي الربح للسنة':'Net Profit (Year)','صافي الخسارة للسنة':'Net Loss (Year)','فاتورة بيع':'Sales Invoice','فاتورة شراء':'Purchase Invoice','قبض نقدي':'Cash Receipt','صرف نقدي':'Cash Payment','صرف شيكات':'Cheque Payment','قبض شيكات':'Cheque Receipt','ايداع شيكات':'Cheque Deposit','تحصيل شيكات':'Cheque Collection','تحويل بين الصناديق':'Cash Transfer','قيد يومية':'Journal Entry','كشف حساب زبون':'Customer Statement','الصندوق الرئيسي':'Main Cash Box','الصندوق الفرعي':'Sub Cash Box','صندوق الكمبيالات':'Notes Receivable Box','ذمم الزبائن (لنا)':'Receivables (Customers)','ذمم الموردين (علينا)':'Payables (Suppliers)','الإيرادات والمصاريف الشهرية':'Monthly Revenue & Expenses','الإيرادات':'Revenue','المصاريف وتكلفة المبيعات':'Expenses & Cost of Sales','توزيع المصاريف':'Expense Breakdown','المصاريف':'Expenses','أرصدة الصناديق والبنوك':'Cash & Bank Balances','قيمة المخزون حسب النوع':'Inventory Value by Type','كمبيالات مستحقة خلال 7 أيام أو متأخرة':'Notes due within 7 days or overdue','قطع وصلت لحد الطلب':'Parts at reorder level','لم تأخذ نسخة احتياطية بعد.':'No backup taken yet.','الإعدادات':'Settings','"تنزيل نسخة احتياطية".':'"Download backup".','المجموع':'Total','أخرى':'Other','📅 اختر السنة المالية':'📅 Choose fiscal year','عرض':'View','📒 عرض القيد':'📒 View entry','📅 السنة المالية':'📅 Fiscal year','📥 استيراد سنة سابقة':'📥 Import previous year','اضغط لفتح أصل الحركة':'Click to open the source','🖨 طباعة السند':'🖨 Print voucher','تحصيل كمبيالة':'Note Collection','الزبون صاحب الكمبيالة *':'Note customer *','رقم الكمبيالة':'Note No.','هل تريد طباعة القيد؟':'Print this entry?','🖨 طباعة القيد':'🖨 Print entry','+ قيد جديد':'+ New entry','إغلاق':'Close','ذمم تجارية مدينة':'Trade receivables','ذمم موظفين':'Employee receivables','ذمم تجارية مركز الصيانة':'Service center receivables','دائنين تجاريين':'Trade payables','المجموعة':'Group','كل المجموعات':'All groups','إجمالي الذمم فقط (بدون أسماء الزبائن والموردين)':'Receivables/payables totals only','إخفاء الأرصدة الصفرية':'Hide zero balances','مجموع الذمم المدينة':'Total receivables','مجموع الذمم الدائنة':'Total payables','كشوف الحسابات':'Account Statements','عرض الكشف':'Show statement','اختصارات':'Shortcuts','عملة الحساب':'Account currency','الرصيد السابق':'Opening balance','الرصيد النهائي':'Closing balance','حساب رئيسي':'Group account','حركة':'transactions','الحساب (رقم أو اسم، ويشمل الحسابات الرئيسية 📁)':'Account (no. or name, incl. groups 📁)','اكتب رقم الحساب أو جزءاً من اسمه':'Type account no. or part of name','يوم/شهر/سنة':'dd/mm/yyyy','ترحيل هذه الفاتورة إلى الحسابات (المبيعات، الضريبة، ذمة الزبون، تكلفة المبيعات)':'Post this invoice to the accounts (sales, tax, receivable, cost of sales)','ضريبة المبيعات %':'Sales tax %','الضريبة':'Tax','ضريبة المبيعات':'Sales tax','أعمار الذمم (AR / AP)':'Aging (AR / AP)','ذمم مدينة — الزبائن (AR)':'Receivables — Customers (AR)','ذمم دائنة — الموردين (AP)':'Payables — Suppliers (AP)','0 - 30 يوم':'0-30 days','31 - 60 يوم':'31-60 days','61 - 90 يوم':'61-90 days','91 - 180 يوم':'91-180 days','أكثر من 180 يوم':'Over 180 days','دفعات مقدمة لهم':'Advances paid','دفعات مقدمة منهم':'Advances received','توزيع الأرصدة حسب العمر':'Balances by age','أكبر 10 أرصدة':'Top 10 balances','الصلاحية':'Role','اطلاع فقط':'View only','المستودعات فقط (اطلاع)':'Warehouses only (view)','المستودعات فقط':'Warehouses only','مدير (كل الصلاحيات)':'Admin (full access)','بدون':'none','ليس لديك صلاحية التعديل. فقط المدير يستطيع التعديل.':'You do not have permission to edit. Only the admin can edit.','لا يمكن حذف حساب المدير.':'The admin account cannot be deleted.','الحفظ التلقائي في Google Drive':'Auto-save to Google Drive','الملف المرتبط':'Linked file','لم يتم ربط ملف بعد.':'No file linked yet.','إنشاء ملف حفظ جديد':'Create new save file','فتح ملف حفظ موجود':'Open existing save file','إلغاء الربط':'Unlink','اربط Google Drive':'Link Google Drive','محفوظ في Drive':'Saved to Drive','اضغط لمتابعة الحفظ في Drive':'Click to resume Drive saving','اتصال':'Connect','السنة المالية':'Fiscal Year','لا توجد سنة مرحّلة بعد.':'No closed year yet.','ترحيل السنة المالية وفتح سنة جديدة':'Close fiscal year & open new year','إعادة فتح آخر سنة مرحّلة':'Reopen last closed year','ترحيل (إقفال) السنة المالية':'Close Fiscal Year','السنة المراد إقفالها':'Year to close','ترحيل الربح/الخسارة إلى حساب':'Post profit/loss to account','ترحيل السنة وفتح سنة جديدة':'Close year & open new year','قيد إقفال':'Closing Entry','عملة الحساب':'Account currency','أسعار صرف العملات (1 وحدة = ? دينار)':'Exchange rates (1 unit = ? JOD)','نسبة ضريبة المبيعات %':'Sales tax rate %','دينار أردني JOD':'Jordanian Dinar JOD','يورو EUR':'Euro EUR','جنيه إسترليني GBP':'Pound Sterling GBP','درهم إماراتي AED':'UAE Dirham AED','أعمار':'Aging of','كما في':'as of','الرصيد':'Balance','تسجيل الدخول':'Sign in','المستخدم':'User','الرقم السري (إن وجد)':'PIN (if any)','دخول':'Enter','تبديل':'switch','المستخدمون':'Users','رقم سري':'PIN','المستخدم الحالي':'current user','اسم مستخدم جديد':'New user name','رقم سري (اختياري)':'PIN (optional)','إضافة مستخدم':'Add user','الرقم السري غير صحيح.':'Wrong PIN.','أهلاً':'Welcome','تمت إضافة المستخدم':'User added','حذف المستخدم؟':'Delete user?','يجب أن يبقى مستخدم واحد على الأقل.':'At least one user must remain.','استلمنا من السيد/السادة':'Received from','صرفنا إلى السيد/السادة':'Paid to','مبلغ وقدره':'The sum of','وذلك عن':'Being for','توقيع الدافع':'Payer signature','لا توجد بيانات':'No data','بدون تصنيف':'Uncategorized','الأصول':'Assets','المخزون':'Inventory',
+'مرحباً':'Welcome','مجموع الصناديق والبنوك':'Total Cash & Banks','قيمة المخزون':'Inventory Value','إيرادات السنة الحالية':'Revenue This Year','صافي الربح للسنة':'Net Profit (Year)','صافي الخسارة للسنة':'Net Loss (Year)','فاتورة بيع':'Sales Invoice','فاتورة شراء':'Purchase Invoice','قبض نقدي':'Cash Receipt','صرف نقدي':'Cash Payment','صرف شيكات':'Cheque Payment','قبض شيكات':'Cheque Receipt','ايداع شيكات':'Cheque Deposit','تحصيل شيكات':'Cheque Collection','تحويل بين الصناديق':'Cash Transfer','قيد يومية':'Journal Entry','كشف حساب زبون':'Customer Statement','الصندوق الرئيسي':'Main Cash Box','الصندوق الفرعي':'Sub Cash Box','صندوق الكمبيالات':'Notes Receivable Box','ذمم الزبائن (لنا)':'Receivables (Customers)','ذمم الموردين (علينا)':'Payables (Suppliers)','الإيرادات والمصاريف الشهرية':'Monthly Revenue & Expenses','الإيرادات':'Revenue','المصاريف وتكلفة المبيعات':'Expenses & Cost of Sales','توزيع المصاريف':'Expense Breakdown','المصاريف':'Expenses','أرصدة الصناديق والبنوك':'Cash & Bank Balances','قيمة المخزون حسب النوع':'Inventory Value by Type','كمبيالات مستحقة خلال 7 أيام أو متأخرة':'Notes due within 7 days or overdue','قطع وصلت لحد الطلب':'Parts at reorder level','لم تأخذ نسخة احتياطية بعد.':'No backup taken yet.','الإعدادات':'Settings','"تنزيل نسخة احتياطية".':'"Download backup".','المجموع':'Total','أخرى':'Other','ترتيب حسب':'Sort by','كل التصنيفات':'All categories','بدون تصنيف':'Uncategorized','الكمية (الأكثر)':'Quantity (most)','القيمة (الأعلى)':'Value (highest)','📅 اختر السنة المالية':'📅 Choose fiscal year','عرض':'View','📒 عرض القيد':'📒 View entry','📅 السنة المالية':'📅 Fiscal year','📥 استيراد سنة سابقة':'📥 Import previous year','اضغط لفتح أصل الحركة':'Click to open the source','🖨 طباعة السند':'🖨 Print voucher','تحصيل كمبيالة':'Note Collection','الزبون صاحب الكمبيالة *':'Note customer *','رقم الكمبيالة':'Note No.','هل تريد طباعة القيد؟':'Print this entry?','🖨 طباعة القيد':'🖨 Print entry','+ قيد جديد':'+ New entry','إغلاق':'Close','ذمم تجارية مدينة':'Trade receivables','ذمم موظفين':'Employee receivables','ذمم تجارية مركز الصيانة':'Service center receivables','دائنين تجاريين':'Trade payables','المجموعة':'Group','كل المجموعات':'All groups','إجمالي الذمم فقط (بدون أسماء الزبائن والموردين)':'Receivables/payables totals only','إخفاء الأرصدة الصفرية':'Hide zero balances','مجموع الذمم المدينة':'Total receivables','مجموع الذمم الدائنة':'Total payables','كشوف الحسابات':'Account Statements','عرض الكشف':'Show statement','اختصارات':'Shortcuts','عملة الحساب':'Account currency','الرصيد السابق':'Opening balance','الرصيد النهائي':'Closing balance','حساب رئيسي':'Group account','حركة':'transactions','الحساب (رقم أو اسم، ويشمل الحسابات الرئيسية 📁)':'Account (no. or name, incl. groups 📁)','اكتب رقم الحساب أو جزءاً من اسمه':'Type account no. or part of name','يوم/شهر/سنة':'dd/mm/yyyy','ترحيل هذه الفاتورة إلى الحسابات (المبيعات، الضريبة، ذمة الزبون، تكلفة المبيعات)':'Post this invoice to the accounts (sales, tax, receivable, cost of sales)','ضريبة المبيعات %':'Sales tax %','الضريبة':'Tax','ضريبة المبيعات':'Sales tax','أعمار الذمم (AR / AP)':'Aging (AR / AP)','ذمم مدينة — الزبائن (AR)':'Receivables — Customers (AR)','ذمم دائنة — الموردين (AP)':'Payables — Suppliers (AP)','0 - 30 يوم':'0-30 days','31 - 60 يوم':'31-60 days','61 - 90 يوم':'61-90 days','91 - 180 يوم':'91-180 days','أكثر من 180 يوم':'Over 180 days','دفعات مقدمة لهم':'Advances paid','دفعات مقدمة منهم':'Advances received','توزيع الأرصدة حسب العمر':'Balances by age','أكبر 10 أرصدة':'Top 10 balances','الصلاحية':'Role','اطلاع فقط':'View only','المستودعات فقط (اطلاع)':'Warehouses only (view)','المستودعات فقط':'Warehouses only','مدير (كل الصلاحيات)':'Admin (full access)','بدون':'none','ليس لديك صلاحية التعديل. فقط المدير يستطيع التعديل.':'You do not have permission to edit. Only the admin can edit.','لا يمكن حذف حساب المدير.':'The admin account cannot be deleted.','الحفظ التلقائي في Google Drive':'Auto-save to Google Drive','الملف المرتبط':'Linked file','لم يتم ربط ملف بعد.':'No file linked yet.','إنشاء ملف حفظ جديد':'Create new save file','فتح ملف حفظ موجود':'Open existing save file','إلغاء الربط':'Unlink','اربط Google Drive':'Link Google Drive','محفوظ في Drive':'Saved to Drive','اضغط لمتابعة الحفظ في Drive':'Click to resume Drive saving','اتصال':'Connect','السنة المالية':'Fiscal Year','لا توجد سنة مرحّلة بعد.':'No closed year yet.','ترحيل السنة المالية وفتح سنة جديدة':'Close fiscal year & open new year','إعادة فتح آخر سنة مرحّلة':'Reopen last closed year','ترحيل (إقفال) السنة المالية':'Close Fiscal Year','السنة المراد إقفالها':'Year to close','ترحيل الربح/الخسارة إلى حساب':'Post profit/loss to account','ترحيل السنة وفتح سنة جديدة':'Close year & open new year','قيد إقفال':'Closing Entry','عملة الحساب':'Account currency','أسعار صرف العملات (1 وحدة = ? دينار)':'Exchange rates (1 unit = ? JOD)','نسبة ضريبة المبيعات %':'Sales tax rate %','دينار أردني JOD':'Jordanian Dinar JOD','يورو EUR':'Euro EUR','جنيه إسترليني GBP':'Pound Sterling GBP','درهم إماراتي AED':'UAE Dirham AED','أعمار':'Aging of','كما في':'as of','الرصيد':'Balance','تسجيل الدخول':'Sign in','المستخدم':'User','الرقم السري (إن وجد)':'PIN (if any)','دخول':'Enter','تبديل':'switch','المستخدمون':'Users','رقم سري':'PIN','المستخدم الحالي':'current user','اسم مستخدم جديد':'New user name','رقم سري (اختياري)':'PIN (optional)','إضافة مستخدم':'Add user','الرقم السري غير صحيح.':'Wrong PIN.','أهلاً':'Welcome','تمت إضافة المستخدم':'User added','حذف المستخدم؟':'Delete user?','يجب أن يبقى مستخدم واحد على الأقل.':'At least one user must remain.','استلمنا من السيد/السادة':'Received from','صرفنا إلى السيد/السادة':'Paid to','مبلغ وقدره':'The sum of','وذلك عن':'Being for','توقيع الدافع':'Payer signature','لا توجد بيانات':'No data','بدون تصنيف':'Uncategorized','الأصول':'Assets','المخزون':'Inventory',
 'كانون الثاني':'January','شباط':'February','آذار':'March','نيسان':'April','أيار':'May','حزيران':'June','تموز':'July','آب':'August','أيلول':'September','تشرين الأول':'October','تشرين الثاني':'November','كانون الأول':'December','ك2':'Jan','ت1':'Oct','ت2':'Nov','ك1':'Dec',
 'قطعة جديدة':'New Part','استيراد من Excel':'Import from Excel','نموذج Excel فارغ':'Blank Excel Template','تصدير إلى Excel':'Export to Excel','طباعة':'Print','بحث بالكود أو الاسم أو نوع السيارة...':'Search by code, name or car...','الكود':'Code','اسم القطعة':'Part Name','الماركة / الموديل':'Brand / Model','الماركة/الموديل':'Brand/Model','التصنيف':'Category','الكمية':'Qty','متوسط التكلفة':'Avg. Cost','سعر البيع':'Sale Price','الرف':'Shelf','تعديل':'Edit','حركة':'Movement','حذف':'Delete','عدد القطع':'Parts count','قيمة المخزون بالتكلفة':'Inventory value at cost','يظهر أول #، استخدم البحث':'showing first #, use search',
 'تعديل قطعة':'Edit Part','إضافة قطعة جديدة':'Add New Part','كود / رقم القطعة':'Code / Part No.','الماركة (الشركة)':'Brand','موديل السيارة':'Car Model','الوحدة':'Unit','حد الطلب':'Reorder Level','مكان الرف':'Shelf Location','الكمية الموجودة حالياً (اختياري)':'Current quantity (optional)','سعر التكلفة للقطعة':'Unit Cost','في مستودع':'In Warehouse','حفظ':'Save','إلغاء':'Cancel','إغلاق':'Close','قطعة':'pcs','مثال: فلتر زيت':'e.g. Oil filter','مثال: تويوتا':'e.g. Toyota','مثال: كامري #':'e.g. Camry #',
