@@ -147,7 +147,7 @@ table.stbl th{background:#1f3a7a;color:#fff}table.stbl td[dir=auto]{text-align:l
 @media (min-width:821px){
 html,body{height:100%;overflow:hidden}
 body{font-size:13px;background:#e9ecf1;user-select:none}
-input,select,textarea,td,.hint,p{user-select:text}
+
 ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:#eef0f3}::-webkit-scrollbar-thumb{background:#c3c9d3;border:3px solid #eef0f3;border-radius:6px}::-webkit-scrollbar-thumb:hover{background:#9aa3b2}
 nav{width:214px;background:#1d2840;padding:0 0 8px;height:100vh;border-inline-end:1px solid #0f1626}
 nav .logo{padding:10px 12px;margin:0;background:#141c2e;border-bottom:1px solid #0f1626}
@@ -211,6 +211,10 @@ tr.grp td{background:#e8ecf3!important;font-weight:700}
 table.stbl .xc{width:26px;text-align:center!important;padding:2px!important}table.stbl .xc input{width:15px;height:15px;min-height:0;cursor:pointer}
 table.stbl tr.xr td{background:#fff3b0!important;color:#9a8a55;text-decoration:line-through}table.stbl tr.xr td.xc{text-decoration:none}
 .xsum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#fffbe6;border:1px solid #ecd98b;padding:6px 12px;border-radius:4px;font-size:13px}
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],input *,textarea *{-webkit-user-select:text!important;user-select:text!important}
+img,a{-webkit-user-drag:none}
+::selection{background:transparent}input::selection,textarea::selection{background:#b3d4fc}
 </style><style>
 #topbar,#shade{display:none}
 nav .logo .ic img{width:100%;height:100%;border-radius:12px}
@@ -389,7 +393,7 @@ function ctxMenu(e){const el=e.target;if(el.closest('input,textarea,select,[cont
  const m=document.createElement('div');m.id='ctxm';m.innerHTML=it.map(([l,f],i)=>`<div class="ci" onclick="ctxClose();${f.replace(/"/g,'&quot;')}">${l}</div>`).join('');document.body.appendChild(m);
  const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.min(e.clientX,innerWidth-w-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-h-4)+'px';}
 function ctxClose(){document.getElementById('ctxm')?.remove();}
-document.addEventListener('contextmenu',ctxMenu);document.addEventListener('click',e=>{if(!e.target.closest('#ctxm'))ctxClose();});document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxClose();});window.addEventListener('blur',ctxClose);
+document.addEventListener('contextmenu',ctxMenu);document.addEventListener('dragstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault();});document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault();});document.addEventListener('click',e=>{if(!e.target.closest('#ctxm'))ctxClose();});document.addEventListener('keydown',e=>{if(e.key==='Escape')ctxClose();});window.addEventListener('blur',ctxClose);
 function yearPicker(){if(window._lock)return;const ys=dataYears(),c=curYear();
  openModal(`<h3>📅 اختر السنة المالية</h3><p class="hint">استعمل الأسهم ثم Enter، أو اضغط على السنة. (Ctrl + Y)</p><div class="actions" style="justify-content:center;flex-wrap:wrap">${ys.map(y=>`<button class="btn ${y===c?'green':'gray'} ysb" style="min-width:110px;font-size:18px" onclick="closeModal();setYear('${y}')">${y}${db.closedUntil&&y+'-12-31'<=db.closedUntil?' 🔒':''}</button>`).join('')}</div>`);
  const bs=[...document.querySelectorAll('.ysb')];const i=Math.max(0,ys.indexOf(c));setTimeout(()=>bs[i]?.focus(),30);
