@@ -1047,7 +1047,16 @@ function openSrc(s){if(!s)return;
  if(s.t==='n'){const n=db.notes.find(v=>v.id===s.id);go('notes',n&&n.kind==='pay'?'pay':'rec');return;}
  if(s.t==='v'){go('vouchers');return;}
  if(s.t==='open'){go('accounts');return;}}
-function stmtRow(e,i){if(e.ctrlKey||e.metaKey||e.shiftKey){e.preventDefault();stmtMark(i);return;}openSrc(_S.rows[i].src);}
+/* تظليل الحركات بالسحب بالماوس */
+function stmtDragInit(){const tb=document.querySelector('#sres table.stbl tbody');if(!tb||tb._dg)return;tb._dg=1;let st=null,mode=true,moved=false,base=null;
+ const idx=e=>{const tr=e.target.closest&&e.target.closest('tr.go');return tr?+tr.dataset.i:null;};
+ const apply=(a,b)=>{const X=window._SX||(window._SX=new Set());const lo=Math.min(a,b),hi=Math.max(a,b);
+  base.forEach((v,i)=>{const inR=i>=lo&&i<=hi,want=inR?mode:v;if(want!==X.has(i)){want?X.add(i):X.delete(i);const tr=tb.querySelector(`tr.go[data-i="${i}"]`);if(tr){tr.classList.toggle('xr',want);const c=tr.querySelector('.xc input');if(c)c.checked=want;}}});};
+ tb.addEventListener('mousedown',e=>{if(e.button!==0||e.target.closest('.xc'))return;const i=idx(e);if(i===null)return;const X=window._SX||(window._SX=new Set());
+  st=i;moved=false;mode=!X.has(i);base=_S.rows.map((r,k)=>X.has(k));e.preventDefault();});
+ tb.addEventListener('mouseover',e=>{if(st===null)return;const i=idx(e);if(i===null)return;if(i!==st||moved){moved=true;apply(st,i);stmtFilter();}});
+ document.addEventListener('mouseup',()=>{if(st!==null&&moved){window._dragged=true;setTimeout(()=>window._dragged=false,50);}st=null;});}
+function stmtRow(e,i){if(window._dragged)return;if(e.ctrlKey||e.metaKey||e.shiftKey){e.preventDefault();stmtMark(i);return;}openSrc(_S.rows[i].src);}
 function stmtMark(i,v){const X=window._SX||(window._SX=new Set());if(v===undefined)v=!X.has(i);v?X.add(i):X.delete(i);
  const tr=document.querySelectorAll('#sres table.stbl tbody tr.go')[i];if(tr){tr.classList.toggle('xr',v);const c=tr.querySelector('.xc input');if(c)c.checked=v;}stmtFilter();}
 function stmtUnmark(){(window._SX||new Set()).clear();document.querySelectorAll('#sres tr.xr').forEach(t=>{t.classList.remove('xr');const c=t.querySelector('.xc input');if(c)c.checked=false;});stmtFilter();}
@@ -1060,7 +1069,7 @@ function stmtFilter(){const S=window._S;if(!S)return;const X=window._SX||new Set
  const ob=document.querySelector('#sres table.stbl tbody tr.ob');if(ob)ob.style.display=(q||t)?'none':'';
  const xn=X.size,net=td-tc;
  $('s_n').innerHTML=(q||t||xn)?`<div class="xsum">${xn?`<span>🖍 مستبعد مؤقتاً: <b>${xn}</b> حركة</span>`:''}<span>الحركات المحسوبة: <b>${n}</b></span><span>مدين: <b>${fmt(td)}</b></span><span>دائن: <b>${fmt(tc)}</b></span><span>الصافي: <b dir="ltr">${drcr(net)}</b></span>${!q&&!t?`<span>الرصيد بعد الاستبعاد: <b dir="ltr">${drcr(S.ob+net)}</b></span>`:''}${xn?'<button class="btn gray small" onclick="stmtUnmark()">↺ إرجاع الكل</button>':''}</div>`:'';}
-function drawStmt(o){setTimeout(drawTabs,0);window._SX=new Set();const S=stmtData(o.id,o.from,o.to,o.ccy);window._S=S;const a=S.a;
+function drawStmt(o){setTimeout(drawTabs,0);setTimeout(stmtDragInit,0);window._SX=new Set();const S=stmtData(o.id,o.from,o.to,o.ccy);window._S=S;const a=S.a;
  const box=(l,v,c)=>`<div class="sbox ${c||''}"><div class="l">${l}</div><div class="v">${drcr(v)}</div></div>`;
  $('sres').innerHTML=`<div class="card nt" dir="ltr" style="text-align:left"><div class="head" style="margin-bottom:12px"><div><div style="font-size:18px;font-weight:700"><span dir="auto">${esc(a.name)}</span> <span class="tag">${esc(a.code)}</span>${a.group?' <span class="tag o">Main account</span>':''}</div>
   <div class="hint">From ${S.from?iso2dmy(S.from):'beginning'} to ${iso2dmy(S.to)} — ${S.ccy==='base'?'Jordanian Dinar (JOD)':(CCYE[S.ccy]||S.ccy)+' — Rate: 1 '+S.ccy+' = '+S.rate+' JOD'} — ${S.rows.length} transactions</div></div>
@@ -1071,7 +1080,7 @@ function drawStmt(o){setTimeout(drawTabs,0);window._SX=new Set();const S=stmtDat
   <div id="s_n" class="nt" dir="rtl" style="margin:-2px 0 8px"></div>
   <div style="overflow-x:auto"><table class="stbl" dir="ltr" style="text-align:left"><thead><tr><th class="xc" title="ظلّل الحركات لاستبعادها مؤقتاً من المجموع">✓</th><th style="text-align:left">Date</th><th style="text-align:left">Reference</th><th style="text-align:left">Description</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody>
   <tr class="ob"><td class="xc"></td><td></td><td></td><td>Opening Balance</td><td></td><td></td><td class="n">${drcr(S.ob)}</td></tr>
-  ${S.rows.map((r,i)=>`<tr class="go" onclick="stmtRow(event,${i})" title="اضغط لفتح أصل الحركة — Ctrl + ضغط لتظليلها واستبعادها مؤقتاً"><td class="xc" onclick="event.stopPropagation()"><input type="checkbox" onchange="stmtMark(${i},this.checked)"></td><td>${iso2dmy(r.date)}</td><td dir="auto">${esc(enT(r.ref,true))}</td><td dir="auto">${esc(enT(r.desc,false))}${r.sub?' <span class="tag">'+esc(r.sub)+'</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${drcr(r.bal)}</td></tr>`).join('')}
+  ${S.rows.map((r,i)=>`<tr class="go" data-i="${i}" onclick="stmtRow(event,${i})" title="اضغط لفتح أصل الحركة — اسحب بالماوس فوق الحركات لتظليلها واستبعادها مؤقتاً"><td class="xc" onclick="event.stopPropagation()"><input type="checkbox" onchange="stmtMark(${i},this.checked)"></td><td>${iso2dmy(r.date)}</td><td dir="auto">${esc(enT(r.ref,true))}</td><td dir="auto">${esc(enT(r.desc,false))}${r.sub?' <span class="tag">'+esc(r.sub)+'</span>':''}</td><td class="n">${r.dr?fmt(r.dr):''}</td><td class="n">${r.cr?fmt(r.cr):''}</td><td class="n b">${drcr(r.bal)}</td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="4">Total / Closing Balance</td><td class="n">${fmt(S.td)}</td><td class="n">${fmt(S.tc)}</td><td class="n">${drcr(S.cb)} ${S.ccy==='base'?'JOD':esc(S.ccy)}</td></tr></tfoot></table></div></div>`;}
 function stmtExcel(){if(!needXL())return;const S=window._S,st=db.settings;
  const rows=[[st.companyEn||st.company],['Account Statement: '+S.a.code+' - '+S.a.name],['From '+(S.from?iso2dmy(S.from):'beginning')+' to '+iso2dmy(S.to)+' — '+(S.ccy==='base'?'JOD':S.ccy)],[],['Date','Reference','Description','Debit','Credit','Balance','Dr/Cr'],['','','Opening Balance','','',round2(Math.abs(S.ob)),Math.abs(S.ob)<0.0005?'':S.ob>0?'Dr':'Cr'],
