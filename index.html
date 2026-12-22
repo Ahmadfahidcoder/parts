@@ -898,7 +898,7 @@ function printHTML(title,body,pdf){const s=db.settings;if(pdf)alert('ستظهر 
  <div class="foot"><span>${esc(userName())}</span><span>${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div></body></html>`;
  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
  const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();if(en)trNode(w.document.body);dmyText(w.document.body);
- const go=()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);};let done=false;const once=()=>{if(!done){done=true;go();}};
+ const go=()=>{doPrint(w);setTimeout(()=>f.remove(),2000);};let done=false;const once=()=>{if(!done){done=true;go();}};
  try{w.document.fonts.ready.then(()=>setTimeout(once,150));}catch(e){}setTimeout(once,1800);}
 /* ===== فواتير مستوردة من البرنامج القديم (قيود بدون أصناف) ===== */
 const OLDINV=['فاتورة قطع غيار','فاتورة صيانه','فاتورة سيارات','مرتجع قطع غيار','مرتجع سيارات'];
@@ -922,7 +922,7 @@ function printOldInv(id,pdf){const j=db.journal.find(x=>x.id===id),d=oldInvData(
  ${table(['#','البند','المبلغ'],d.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${fmt(x.v)}</td></tr>`),`<tr><td colspan="2">المجموع قبل الضريبة</td><td>${fmt(d.sub)}</td></tr><tr><td colspan="2">ضريبة المبيعات</td><td>${fmt(d.vat)}</td></tr><tr><td colspan="2">الإجمالي</td><td>${fmt(d.total)}</td></tr>`)}
  <p><b>${tafqit(d.total)}</b></p><p style="text-align:center;margin-top:24px">شكراً لتعاملكم معنا</p>`,pdf);}
 function printInv(id){const x=db.invoices.find(v=>v.id===id),T=TYPES[x.type];
- printHTML(T.name,`<p>رقم الفاتورة: <b>${x.no}</b> &nbsp;|&nbsp; التاريخ: <b>${x.date}</b>${T.party?` &nbsp;|&nbsp; ${T.party==='customer'?'الزبون':'المورد'}: <b>${esc(partyOf(x.partyId)?.name||'نقدي')}</b>`:''}</p>${invHTML(x)}<p style="text-align:center;margin-top:30px">شكراً لتعاملكم معنا</p>`);}
+ printHTML(T.name+' رقم '+x.no+(x.ref?' ('+x.ref+')':''),`<p>رقم الفاتورة: <b>${x.no}</b> &nbsp;|&nbsp; التاريخ: <b>${x.date}</b>${T.party?` &nbsp;|&nbsp; ${T.party==='customer'?'الزبون':'المورد'}: <b>${esc(partyOf(x.partyId)?.name||'نقدي')}</b>`:''}</p>${invHTML(x)}<p style="text-align:center;margin-top:30px">شكراً لتعاملكم معنا</p>`);}
 
 /* ================= الزبائن والموردين ================= */
 let ptab='customer';
@@ -1104,8 +1104,8 @@ function printStmt(pdf){const S=window._S,s=db.settings,a=S.a;if(pdf)alert('ست
  <div class="sig"><div>Accountant</div><div>Finance Manager</div><div>Customer Signature / Confirmation</div></div>
  <div class="foot"><span>Printed: ${iso2dmy(today())} ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span>Printed by: ${esc(userName())}</span><span>Dr = Debit &nbsp; Cr = Credit</span></div>`;
  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const w=f.contentWindow;
- w.document.open();w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Statement ${esc(a.code)}</title>${PFONT}${css}</head><body>${html}</body></html>`);w.document.close();
- let _d=false;const _o=()=>{if(_d)return;_d=true;w.focus();w.print();setTimeout(()=>f.remove(),2000);};try{w.document.fonts.ready.then(()=>setTimeout(_o,150));}catch(e){}setTimeout(_o,1800);}
+ w.document.open();w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Statement ${esc(a.code)} - ${esc(a.name)}</title>${PFONT}${css}</head><body>${html}</body></html>`);w.document.close();
+ let _d=false;const _o=()=>{if(_d)return;_d=true;doPrint(w);setTimeout(()=>f.remove(),2000);};try{w.document.fonts.ready.then(()=>setTimeout(_o,150));}catch(e){}setTimeout(_o,1800);}
 
 /* ================= القيود اليومية ================= */
 PAGES.journal=()=>{
@@ -1370,13 +1370,17 @@ function metaHTML(ar){const s=db.settings;return ar?`<table class="meta"><tr><td
 function amtBoxes(a){const d=Math.floor(Math.round(a*1000)/1000),f=Math.round((a-d)*1000);return `<div class="amt"><div>JOD دينار<div class="bx">${d.toLocaleString('en-US')}</div></div><div>Fils فلس<div class="bx f">${String(f).padStart(3,'0')}</div></div></div>`;}
 function dateNo(j){return `<table class="dn"><tr><td>التاريخ</td><td>:</td><td class="v">${dmy(j.date)}</td></tr><tr><td>الرقم</td><td>:</td><td class="v">${pad5(j.no)}</td></tr></table>`;}
 const lnRow=(ar,v,en)=>`<div class="ln"><div class="a">${ar}</div><div>:</div><div class="v">${v}</div><div>:</div><div class="e">${en}</div></div>`;
+/* اسم ملف الـ PDF = اسم الشاشة/المستند + التاريخ (المتصفح يأخذ عنوان النافذة الرئيسية) */
+function pdfName(t){return String(t||'').replace(/<[^>]*>/g,'').replace(/[\\/:*?"<>|#&']+/g,' ').replace(/\s+/g,' ').trim().slice(0,90);}
+var APP_TITLE=null;function doPrint(w){if(APP_TITLE===null)APP_TITLE=document.title;const old=APP_TITLE;let n=pdfName(w.document.title)||old;if(!/\d{2}-\d{2}-\d{4}/.test(n))n+=' '+iso2dmy(today()).replace(/\//g,'-');document.title=n;
+ const back=()=>{document.title=old;};try{w.addEventListener('afterprint',()=>setTimeout(back,300));}catch(e){}w.focus();w.print();setTimeout(back,60000);}
 function openPrint(title,html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
  const w=f.contentWindow;w.document.open();w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title>${docCSS()}</head><body><div class="pg">${html}</div></body></html>`);w.document.close();
- setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),2000);},400);}
+ setTimeout(()=>{doPrint(w);setTimeout(()=>f.remove(),2000);},400);}
 function printJe(id){printJournalDoc(db.journal.find(x=>x.id===id));}
 function printJournalDoc(j){const s=db.settings,cc=s.costCenter||'';let td=0,tc=0;
  const rows=j.lines.map(l=>{td+=l.dr;tc+=l.cr;const a=accOf(l.accId);return `<tr><td>${esc(a?.code||'')} ${esc(a?.name||'')}</td><td>${esc(cc)}</td><td class="n">${l.dr?fmt(l.dr):''}</td><td class="n">${l.cr?fmt(l.cr):''}</td><td style="text-align:left;padding-left:10px">${esc(l.note||j.desc||'')}</td></tr>`;}).join('');
- openPrint('القيود اليومية',`<div class="hdr">${metaHTML(true)}<div class="ttl" style="font-family:'Courier New',monospace;font-size:17px">${j.date.slice(0,4)}<div style="margin-top:8px">القيود اليومية</div></div>${logoHTML()}</div>
+ openPrint('قيد يومية رقم '+(j.no||'')+(j.kind&&j.kind!=='قيد يومية'?' - '+j.kind:''),`<div class="hdr">${metaHTML(true)}<div class="ttl" style="font-family:'Courier New',monospace;font-size:17px">${j.date.slice(0,4)}<div style="margin-top:8px">القيود اليومية</div></div>${logoHTML()}</div>
  <div class="jbar"><span>1 &nbsp;&nbsp;&nbsp; ${esc(j.kind&&j.kind!=='قيد يومية'?j.kind:'قيد')} ${pad5(j.no)}</span><span dir="ltr">${dmy(j.date)}</span></div>
  <table class="jt"><thead><tr><th>الحساب</th><th style="width:50px">م.ت</th><th class="n">منه</th><th class="n">له</th><th style="text-align:left;padding-left:10px">البيان</th></tr></thead><tbody>${rows}
  <tr class="t"><td></td><td></td><td class="n">${fmt(td)}</td><td class="n">${fmt(tc)}</td><td></td></tr></tbody></table>
@@ -1387,7 +1391,7 @@ function printDoc(id){const j=db.journal.find(x=>x.id===id),D=DOCS[j.kind];if(!D
  const party=j.via?(accOf(j.via)?.name||''):/صرف/.test(k)?names('dr'):names('cr');
  const titles={'قبض نقدي':['سند قبض','Receipt Voucher'],'صرف نقدي':['سند صرف','Payment Voucher'],'تحويل بين الصناديق':['سند تحويل','Transfer Voucher'],'تحصيل كمبيالة':['سند قبض','Receipt Voucher']};
  if(!isChq){const [ta,te]=titles[k]||[k,''];
-  return openPrint(ta,`<div class="hdr"><div style="min-width:250px"></div><div class="ttl"><b style="letter-spacing:6px">${ta}</b><div class="en">${te}</div></div>${logoHTML()}</div><div class="hr"></div>
+  return openPrint(ta+' رقم '+(j.no||'')+' - '+k,`<div class="hdr"><div style="min-width:250px"></div><div class="ttl"><b style="letter-spacing:6px">${ta}</b><div class="en">${te}</div></div>${logoHTML()}</div><div class="hr"></div>
   <div class="hdr">${dateNo(j)}${amtBoxes(amt)}</div><div style="height:30px"></div>
   ${k==='تحويل بين الصناديق'?lnRow('من صندوق',esc(names('cr')),'From')+lnRow('إلى صندوق',esc(names('dr')),'To'):lnRow(/قبض|تحصيل/.test(k)?'استلمنا من السيد/السادة':'صرفنا لأمر السيد/السادة',esc(party),/قبض|تحصيل/.test(k)?'Received From Mr./Mrs':'Paid To Mr./Mrs')}
   ${lnRow('مبلغ و قـــدره',tafqit(amt),'The Amount Of')}${lnRow('نقـــــــداً',`<span dir="ltr">${fmt(amt)}</span>`,'Cash')}${lnRow('وذلـــــك مقابل',esc(j.desc),'For')}
@@ -1400,7 +1404,7 @@ function printDoc(id){const j=db.journal.find(x=>x.id===id),D=DOCS[j.kind];if(!D
  const tbl=`<table class="ck"><thead><tr><th>البنك</th><th>رقم الشيك</th><th>تاريخ الاستحقاق</th><th>اسم الساحب</th><th>المبلـغ</th></tr></thead><tbody>
   <tr><td>${esc(bank)}</td><td style="text-align:center">${esc(c.no||'')}</td><td style="text-align:center">${dmy(c.due)}</td><td style="text-align:center">${esc(drawer)}</td><td style="text-align:left">${fmt(amt)}</td></tr>
   <tr><td></td><td></td><td></td><td></td><td style="text-align:left">${fmt(amt)}</td></tr></tbody></table>`;
- openPrint(k,top+lines+tbl+`<div class="foot"><div><div class="l" style="text-align:right">المعد &nbsp;&nbsp; ${esc(j.by||userName())}</div></div><div><div class="l"></div>المدير المالي</div>${k==='صرف شيكات'?'<div><div class="l"></div>توقيع المستلم</div>':'<div></div>'}</div>`);}
+ openPrint(k+' رقم '+(j.no||''),top+lines+tbl+`<div class="foot"><div><div class="l" style="text-align:right">المعد &nbsp;&nbsp; ${esc(j.by||userName())}</div></div><div><div class="l"></div>المدير المالي</div>${k==='صرف شيكات'?'<div><div class="l"></div>توقيع المستلم</div>':'<div></div>'}</div>`);}
 
 /* ================= الكمبيالات ================= */
 PAGES.notes=(k)=>{const kind=k||window._nk||'rec';window._nk=kind;const rec=kind==='rec';
@@ -1663,9 +1667,25 @@ function fixDates(root){(root.querySelectorAll?root.querySelectorAll('input[type
  n.parentNode.insertBefore(w,n);w.appendChild(t);w.appendChild(b);w.appendChild(n);n.style.cssText='position:absolute;inset-inline-end:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0';n.tabIndex=-1;
  b.onclick=()=>{try{n.showPicker();}catch(e){n.style.pointerEvents='auto';n.focus();n.click();}};
  n.addEventListener('change',()=>{t.value=iso2dmy(n.value);t.style.borderColor='';});n.addEventListener('input',()=>{t.value=iso2dmy(n.value);});
- t.addEventListener('input',()=>{let v=t.value.replace(/[^\d\/]/g,'');if(/^\d{2}$/.test(v)||/^\d{1,2}\/\d{2}$/.test(v))v+='/';t.value=v;const iso=dmy2iso(v);if(iso){t.style.borderColor='';if(n.value!==iso){n.value=iso;n.dispatchEvent(new Event('change',{bubbles:true}));}}});
- t.addEventListener('blur',()=>{if(!t.value){if(n.value){n.value='';n.dispatchEvent(new Event('change',{bubbles:true}));}return;}const iso=dmy2iso(t.value);if(!iso){t.style.borderColor='#e0474c';t.value=iso2dmy(n.value);}else t.value=iso2dmy(iso);});
- const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');Object.defineProperty(n,'value',{get(){return d.get.call(n);},set(v){d.set.call(n,v);t.value=iso2dmy(v);},configurable:true});});}
+ let typing=false;const commit=iso=>{if(n.value!==iso){typing=true;n.value=iso;typing=false;n.dispatchEvent(new Event('change',{bubbles:true}));}};
+ t.addEventListener('input',e=>{let v=t.value.replace(/[^\d\/]/g,'');
+  v=v.replace(/\/+/g,'/');if(e.inputType==='insertText'&&e.data!=='/'&&(/^\d{2}$/.test(v)||/^\d{1,2}\/\d{2}$/.test(v)))v+='/';
+  if(v!==t.value)t.value=v;const iso=dmy2iso(v);t.style.borderColor='';if(iso){delete t.dataset.bad;commit(iso);}});
+ let fm=false;
+ t.addEventListener('focus',()=>{fm=true;try{t.select();}catch(e){}});t.addEventListener('mouseup',e=>{if(fm){e.preventDefault();fm=false;}});t.addEventListener('keydown',()=>{fm=false;});
+ t.addEventListener('blur',()=>{fm=false;const raw=t.value.trim();if(!raw){if(n.value){n.value='';n.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+  const iso=smartDate(raw,n.value);if(iso){t.style.borderColor='';delete t.dataset.bad;commit(iso);t.value=iso2dmy(iso);}
+  else{t.style.borderColor='#e0474c';t.dataset.bad='1';t.title='تاريخ غير صحيح';toast('⚠️ التاريخ '+raw+' غير صحيح'+(dayErr(raw)||'')+' — صحّحه');}});
+ t.addEventListener('keydown',e=>{if(e.key==='Enter'){const iso=smartDate(t.value.trim(),n.value);if(iso){commit(iso);t.value=iso2dmy(iso);}}});
+ const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');Object.defineProperty(n,'value',{get(){return d.get.call(n);},set(v){d.set.call(n,v);if(!typing&&document.activeElement!==t)t.value=iso2dmy(v);},configurable:true});
+ b.tabIndex=-1;});}
+/* يفهم: 31/12/2026 أو 31/12/26 أو 31/12 (السنة الحالية) أو 311226 أو 31122026 — ولا يغيّر اليوم أبداً */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.btn');if(!b||/إلغاء|إغلاق|Cancel|Close/.test(b.textContent))return;const box=b.closest('.box,main');const bad=box&&box.querySelector('input[data-bad]');
+ if(bad){e.preventDefault();e.stopImmediatePropagation();alert('⚠️ التاريخ "'+bad.value+'" غير صحيح'+(dayErr(bad.value)||'')+'.\nصحّح التاريخ أولاً.');bad.focus();}},true);
+function smartDate(raw,cur){let v=String(raw).replace(/[.\-\s]/g,'/');const y0=(cur||today()).slice(0,4);
+ if(/^\d{8}$/.test(v))v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(/^\d{6}$/.test(v))v=v.slice(0,2)+'/'+v.slice(2,4)+'/20'+v.slice(4);else if(/^\d{4}$/.test(v))v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+y0;
+ let m=v.match(/^(\d{1,2})\/(\d{1,2})\/?$/);if(m)v=m[1]+'/'+m[2]+'/'+y0;m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);if(m)v=m[1]+'/'+m[2]+'/20'+m[3];return dmy2iso(v);}
+function dayErr(raw){const m=String(raw).match(/^(\d{1,2})\D(\d{1,2})/);if(!m)return '';const d=+m[1],mo=+m[2];if(mo<1||mo>12)return ' (الشهر يجب أن يكون من 1 إلى 12)';const mx=new Date(2024,mo,0).getDate();return d>mx?' (الشهر '+mo+' فيه '+(mo===2?'28 أو 29':mx)+' يوماً فقط)':'';}
 function dmyText(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let x;const L=[];while(x=w.nextNode())L.push(x);
  for(const n of L){const v=n.nodeValue;if(!/\d{4}-\d{2}-\d{2}/.test(v))continue;const p=n.parentElement;if(!p||p.closest('script,style,input,textarea'))continue;n.nodeValue=v.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3/$2/$1');}}
 const _dmo=new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(nd=>{if(nd.nodeType===1){fixDates(nd);dmyText(nd);}else if(nd.nodeType===3&&nd.parentElement)dmyText(nd.parentElement);});});
