@@ -1381,7 +1381,12 @@ function dateNo(j){return `<table class="dn"><tr><td>التاريخ</td><td>:</t
 const lnRow=(ar,v,en)=>`<div class="ln"><div class="a">${ar}</div><div>:</div><div class="v">${v}</div><div>:</div><div class="e">${en}</div></div>`;
 /* اسم ملف الـ PDF = اسم الشاشة/المستند + التاريخ (المتصفح يأخذ عنوان النافذة الرئيسية) */
 function pdfName(t){return String(t||'').replace(/<[^>]*>/g,'').replace(/[\\/:*?"<>|#&']+/g,' ').replace(/\s+/g,' ').trim().slice(0,90);}
-var APP_TITLE=null;function doPrint(w){if(APP_TITLE===null)APP_TITLE=document.title;const old=APP_TITLE;let n=pdfName(w.document.title)||old;if(!/\d{2}-\d{2}-\d{4}/.test(n))n+=' '+iso2dmy(today()).replace(/\//g,'-');document.title=n;
+/* إخفاء رابط الموقع والتاريخ اللذين يضيفهما المتصفح أعلى وأسفل الصفحة: هوامش الصفحة صفر، والهوامش الحقيقية داخل المستند وتتكرر في كل صفحة */
+function noBrowserHF(w){try{const d=w.document;if(d.body.dataset.hf)return;d.body.dataset.hf='1';
+ const st=d.createElement('style');st.textContent='@page{margin:0!important}html,body{margin:0!important}body{padding:0 9mm!important}table.pgw{width:100%;border-collapse:collapse;border:0!important;margin:0!important}table.pgw>thead>tr>td,table.pgw>tfoot>tr>td,table.pgw>tbody>tr>td{border:0!important;padding:0!important;background:none!important}table.pgw>thead{display:table-header-group}table.pgw>tfoot{display:table-footer-group}';d.head.appendChild(st);
+ const t=d.createElement('table');t.className='pgw';t.innerHTML='<thead><tr><td><div style="height:10mm"></div></td></tr></thead><tfoot><tr><td><div style="height:11mm"></div></td></tr></tfoot><tbody><tr><td></td></tr></tbody>';
+ const cell=t.querySelector('tbody td');while(d.body.firstChild)cell.appendChild(d.body.firstChild);d.body.appendChild(t);}catch(e){}}
+var APP_TITLE=null;function doPrint(w){noBrowserHF(w);if(APP_TITLE===null)APP_TITLE=document.title;const old=APP_TITLE;let n=pdfName(w.document.title)||old;if(!/\d{2}-\d{2}-\d{4}/.test(n))n+=' '+iso2dmy(today()).replace(/\//g,'-');document.title=n;
  const back=()=>{document.title=old;};try{w.addEventListener('afterprint',()=>setTimeout(back,300));}catch(e){}w.focus();w.print();setTimeout(back,60000);}
 function openPrint(title,html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);
  const w=f.contentWindow;w.document.open();w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title>${docCSS()}</head><body><div class="pg">${html}</div></body></html>`);w.document.close();
